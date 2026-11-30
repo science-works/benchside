@@ -3,7 +3,7 @@
 This review change addresses researcher feedback about setup, sensitivity to
 analysis choices, file-based checks, follow-through, role discovery and workflow
 capture. It uses the existing record and sharing formats. There is no receiver
-change, migration, deployment or published package in this work.
+change, migration, deployment or public package release in this work.
 
 ## Setup agreed in the walkthrough
 
@@ -87,7 +87,60 @@ researcher review. The automated checksum test verifies persistence; the live
 chat did not calculate a checksum. The workaround/date cases were tested through
 the runtime, not in a live model conversation.
 
-Claude/ChatGPT account plugins, real Google Docs storage and the new setup flow
-in a fresh installed app have not been retested here. Existing storage/concurrency
-protections remain in place. Before publishing, review this change and exercise
-the shorter setup in the intended host; a model may still ask unnecessary questions.
+### Installed app checks
+
+Both existing private test plugins were updated from the successful PR CI artifacts
+for commit `e62957a`. The wrapper version is `0.4.5-review.1`; the bundled runtime
+retains the development version `0.4.4`. Its exact wheel SHA-256 is
+`a38746a9ba37257678ce41929dcc2eca68d5a3ba39293a489f1c930d9361e178`.
+The ChatGPT installed onboarding reference matched the reviewed source exactly;
+the fresh Claude restore also calculated the matching installed wheel hash.
+These are private review builds, not a public release.
+
+The two exact review ZIPs also passed the offline package smoke checks: all eight
+roles saved/resumed/concluded in fresh local and native-snapshot processes,
+ODT/Markdown exports, private metascience state, batched setup/replay and rejection
+of a corrupted dependency. All collector endpoints were disabled. The first
+sandboxed attempts hit a macOS `uv` configuration panic; both completed outside
+that sandbox with the same offline settings.
+
+**Claude:** a new synthetic store followed the two main choices. It showed its
+private file route and the connected Google Docs route together, explaining that
+Google Docs currently transfers the notebook as inline text and is experimental.
+The test selected the private file route. It then offered all five participation
+choices together; selecting all five did not trigger more setup questions about
+profiles, conversation sources or activity sharing. The explicit no-send
+constraint was retained and no connection or invitation check ran.
+
+A subsequent turn saved the exact decision “Report both recipes; do not claim
+robustness yet.” and question “Which preprocessing choice changes the conclusion?”
+and created a second project in that same store. All five saved participation
+choices were inherited without repeating onboarding; the second project's
+research records stayed separate. A fresh chat received only the store/project
+names, not a notebook link or the expected decision. It found the artifact,
+restored revision 3, returned both exact strings, checked the inherited choices,
+and reported empty sending histories and no pending reports. The store was not
+modified during this read-only restore.
+
+**ChatGPT:** saving the decision/question, creating a second project in the same
+store, and fresh-chat discovery and exact recall passed. A separate read of the
+saved Page through the Pages connector and the reviewed runtime validated the
+snapshot and confirmed both projects, the exact strings, an unset profile,
+sharing off, no analysis scopes and empty submission histories. Every inspection
+returned `changed:false`.
+
+**Setup issue still open:** ChatGPT created the named synthetic store as native
+Pages without asking the storage question, and left participation `unasked`
+after the explicit “do not send anything” test instruction. It did not invent a
+consent grant or a refusal. Thus memory and project inheritance passed, but this
+run does **not** establish that ChatGPT follows the intended two-choice setup.
+Its storage-selection instruction should be made more prominent and retested
+before calling the onboarding flow consistent across apps. Claude followed the
+choices, although its final setup explanation was still longer than necessary.
+
+Google Docs was inspected as an option, not selected or proven durable in these
+checks. These were isolated synthetic notebooks, not fresh accounts or a test of
+implicit skill discovery. No scientific-accuracy claim follows from the exact
+recall checks. No Science Works submission, receiver deployment, merge or public
+release was performed. Personal test-chat links and screenshots remain outside
+the repository.
