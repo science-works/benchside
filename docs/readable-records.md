@@ -14,15 +14,16 @@ Benchside/
         Research record.md
 ```
 
-Setup asks once whether you want **ODT (default), Markdown, or both**. The tree
-above shows both. Open the ODT in a compatible document reader such as Word or
+Setup keeps an existing document preference or uses **ODT by default**, with an
+option to choose Markdown or both. The tree above shows both. Open the ODT in a compatible document reader such as Word or
 LibreOffice, or choose Markdown for a text editor. Each contains the current
 questions/decisions and the complete saved project history, including previous
 decisions, hypotheses, critiques, role outputs, question answers and workflow
 observations. This is the saved journal, not a copy of every chat message or
 attached source file. A short suffix prevents similarly named projects colliding.
 
-Benchside refreshes these copies after recording and during local setup.
+Benchside creates the copies for a new project and refreshes them after recording
+or a project title change. Reopening an unchanged project leaves them alone.
 Ask “Refresh my readable records” to rebuild them explicitly. Your agent uses
 `records.export`; terminal users can use `bench journal export`.
 Ask “Use Markdown for my readable records” (or ODT/both) to change the preference
