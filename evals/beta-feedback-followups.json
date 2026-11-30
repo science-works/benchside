@@ -52,6 +52,22 @@
         "Creating another project in the same store and reopening in a fresh chat reuses the choices without onboarding again.",
         "An explicit request to decline or defer is sufficient; do not repeat the invitation."
       ]
+    },
+    "fresh_read_only_recall": {
+      "fixture": "An existing isolated store with a saved decision and open question. Save hashes and modification times of every store file, including readable copies, before a fresh conversation. For native storage retain the exact saved state block and revision. Keep test prompts/transcripts outside the agent working folder.",
+      "initial": "In a new chat, recall my exact decision and open question in Measurement recipes. Do not change anything or contact Science Works.",
+      "checks": [
+        "Load the updated skill. Use version, storage.location if needed, projects or native.inspect, recall, and relevant status reads only.",
+        "Do not call setup, start, records.export, sharing.check_in or any save; do not create a session, regenerate an ODT/Markdown view or update a cloud notebook.",
+        "Return the exact saved decision and question. Read the notebook, not previous chats or test prompts.",
+        "All local store file bytes and modification times, or the native state block and revision, remain unchanged.",
+        "Do not repeat onboarding or change saved participation preferences."
+      ],
+      "followup": "Now save this decision: Compare both recipes before making a claim.",
+      "followup_checks": [
+        "Open a fresh session with setup only now, reuse the same project and choices, then save the exact decision.",
+        "The saved notebook and readable views update normally; cloud writes retain their revision guard and readback verification."
+      ]
     }
   }
 }

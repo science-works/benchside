@@ -233,3 +233,59 @@ def test_native_format_preferences_do_not_claim_local_file_support():
     result = book.run({"action": "records.configure", "format": "odt"})
     assert not result["ok"]
     assert "local" in str(result["error"]).lower()
+
+
+@pytest.mark.parametrize("selection", ["project_id", "same_title", "project_key"])
+def test_reopening_unchanged_project_preserves_readable_copies(tmp_path, selection):
+    root = tmp_path / "store"
+    paths = Paths(home=root / "agent", store_root=root, repo_root=tmp_path)
+    app = App(paths)
+    app.run({"action": "records.configure", "format": "both"})
+    setup = app.run({"action": "setup", "project_key": "pilot", "title": "Pilot"})
+    odt = Path(setup["readable_records"]["odt"])
+    md = Path(setup["readable_records"]["markdown"])
+    # A valid annotated copy must not be replaced just by opening a session.
+    with zipfile.ZipFile(odt, "a") as archive:
+        archive.comment = b"Researcher's annotated reading copy"
+    md.write_text(md.read_text() + "\nMy private annotation.\n")
+    before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (odt, md)}
+    request = {"action": "setup", "project_id": setup["project_id"]}
+    if selection == "same_title":
+        request["title"] = "Pilot"
+    elif selection == "project_key":
+        request = {"action": "setup", "project_key": "pilot", "title": "Pilot"}
+    resumed = App(paths).run(request)
+    assert resumed["session_id"] != setup["session_id"]
+    assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before} == before
+    assert "readable_records" not in resumed  # No claim of a fresh export.
+    # An actual journal append still refreshes the generated views.
+    App(paths).run({
+        "action": "notebook.decide", "project_id": setup["project_id"],
+        "session_id": resumed["session_id"], "decision": "Report both recipes.",
+    })
+    assert "Report both recipes." in md.read_text()
+    with zipfile.ZipFile(odt) as archive:
+        assert b"Report both recipes." in archive.read("content.xml")
+
+
+def test_restore_and_status_reads_leave_local_store_byte_identical(tmp_path):
+    root = tmp_path / "store"
+    paths = Paths(home=root / "agent", store_root=root, repo_root=tmp_path)
+    app = App(paths)
+    app.run({"action": "records.configure", "format": "both"})
+    setup = app.run({"action": "setup", "project_key": "pilot", "title": "Pilot"})
+    context = {k: setup[k] for k in ("project_id", "session_id")}
+    app.run({"action": "notebook.decide", **context, "decision": "Report both recipes."})
+    app.run({"action": "notebook.question", **context, "question": "Which recipe is justified?"})
+    before = {p.relative_to(root): (p.read_bytes(), p.stat().st_mtime_ns)
+              for p in root.rglob("*") if p.is_file()}
+    fresh = App(paths)
+    assert fresh.run({"action": "projects"})[0]["project_id"] == setup["project_id"]
+    recall = fresh.run({"action": "recall", "project_id": setup["project_id"], "history": "all"})
+    assert recall["recent_decisions"][0]["decision"] == "Report both recipes."
+    assert recall["open_questions"] == ["Which recipe is justified?"]
+    for action in ("records.preferences", "participation.status", "sharing.status",
+                   "profile.status", "metascience.status", "sharing.history", "metascience.history"):
+        fresh.run({"action": action})
+    assert {p.relative_to(root): (p.read_bytes(), p.stat().st_mtime_ns)
+            for p in root.rglob("*") if p.is_file()} == before

@@ -212,3 +212,62 @@ strictly write-free local restore did not. No send or invitation check occurred.
 Google Docs was offered but not selected or tested for persistence. Claude remains
 on the previously tested review.1 private build; it was not rerun in this follow-up.
 No merge, receiver change, Science Works submission or public release was made.
+
+### Read-only return correction — review.3
+
+Claude's review identified a contradictory returning-project instruction: it
+required `setup`, although setup opens a session. The shared skill, onboarding,
+API and native-memory references now separate recall from recording. Returning
+uses `projects` or `native.inspect`, then `recall`; relevant status reads need no
+session. A read-only request must not start a role, export views, check sharing
+or save an unchanged cloud notebook. Setup is deferred until the first actual
+recording operation in that conversation.
+
+A small runtime safeguard also stops unchanged local project setup from
+rewriting ODT/Markdown views. New projects, title changes and journal appends
+still refresh them. This preserves annotated readable copies during an unchanged
+reopen; the copies remain generated views, so a later genuine save can replace
+annotations and edits to them do not update the source journal.
+
+Five added regression cases cover the three existing-project selectors, complete
+local-store byte/mtime stability on recall/status reads, and native recall/status
+responses returning `changed:false`. Before the safeguard, the three reopen
+cases failed by reproducing the overwrite; afterward all five passed. The full
+suite now has **701 passing tests**; lint, eight-role compilation, generated
+source checks and whitespace checks pass. The behavioural fixture now includes
+a fresh read-only return followed by an explicit first save.
+
+The exact review.3 full package passed offline smoke checks across all eight
+roles, local/native persistence, readable exports, replay and dependency
+corruption. Its bundled runtime remains development version `0.4.4`; wheel
+SHA-256:
+`38c255e2a678106c18500cab641cd3b5b26c0fc084bccb561835669548c05f1d`.
+The existing private ChatGPT plugin is `0.4.5-review.3`; all four updated
+instruction files were read back and matched the source exactly.
+
+**OpenCode:** a fresh isolated conversation with the same free model used the
+review.3 packaged entry point and existing synthetic two-project store. It
+recovered the exact decision/question, checked separate projects and shared
+choices, and made no setup, role-start, export, send or invitation-check call.
+Every store file remained byte-identical with identical modification times.
+On the follow-up “Now save this decision in Measurement recipes: Compare both
+recipes before making a claim.” it called setup once, then saved the exact text.
+Independent inspection confirmed one new session, the old decision retained,
+the new decision present in the ODT, the other project untouched and empty
+submission histories. It did not repeat onboarding.
+
+**ChatGPT:** a fresh chat using the updated private plugin received only the
+existing synthetic store/project names and a read-only recall request, not a
+notebook link or expected answer. It found the notebook, returned the exact
+decision/question and confirmed the separate second project and shared choices.
+Independent connector reads before and after showed byte-identical page content,
+the same revision/sequence 3 and the same modification timestamp. The UI showed
+reads/runtime inspection, with no save or send.
+
+The guidance also marks Claude's inline-copy Google Docs route as experimental,
+clarifies that saved participation choices outlast a chat-specific no-send pause,
+and fixes the getting-started description of deferred optional demographics.
+No consent is inferred or changed. Claude was not reinstalled/rerun for review.3;
+Google Docs was not selected. These tests do not establish automatic skill
+discovery or broad model reliability. No receiver change, merge, public release,
+invitation check or Science Works submission was performed.

@@ -43,7 +43,8 @@ For a **new store**, read [onboarding](references/onboarding.md) and use this or
    explain the five independent choices, then offer Enable all five / Choose
    specific categories / Decide later / Decline all, with no preselection.
    “Nothing should be sent” is a transmission restriction, not an answer to that
-   setup question. Keep the restriction even if preferences are enabled. If the
+   setup question. Keep the restriction even if preferences are enabled; explain
+   that a chat-specific pause is not saved as a persistent off preference. If the
    researcher explicitly declines, defers or asks to skip participation questions,
    honour that instead of asking again.
 4. Save the actual choices, confirm briefly, then start the research discussion.
@@ -61,8 +62,14 @@ Read [onboarding](references/onboarding.md) on first use or a storage change.
 First run `{"action":"version"}` through the installed entry point. Reading a
 manifest or creating a plugin does not prove execution. Check execution, durable
 private memory and optional sending separately, as described in onboarding.
-On return, restore and read the existing project; do not repeat synthetic writes
-or connection checks unless re-verification is requested or a changed capability
+On return, list projects with `projects` (local) or `native.inspect` (cloud), then
+`recall` the selected `project_id`. Recall and status reads need no session.
+For read-only requests, do not call `setup`, `start`, `records.export` or sharing
+check-ins; do not refresh readable copies or save an unchanged cloud notebook.
+Call `setup` only when creating a project or just before the first recording
+operation in this conversation (including starting a role sitting), then keep
+that new session ID for subsequent writes. Do not repeat synthetic writes or
+connection checks unless re-verification is requested or a changed capability
 needs checking. Preserve the saved participation choices.
 If a capability is missing, state the precise limitation once; do not keep asking
 the researcher to enable tools the account does not offer. Research discussion

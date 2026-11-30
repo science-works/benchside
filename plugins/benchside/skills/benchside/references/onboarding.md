@@ -112,8 +112,13 @@ using actual service names. Explain which still need a chosen-store save/restore
 probe. For example, in a Claude session with suitable native-file and Google Docs
 connector tools, the first question could be:
 
-> Where would you like your Benchside records: Claude's private storage or your
-> connected Google Docs? I'll check saving and restoring in the one you choose.
+> Where would you like your Benchside records: Claude's private file storage or
+> connected Google Docs (experimental here: the notebook must be copied as text,
+> which may fail for larger notebooks)? I'll check the route you choose.
+
+Use that caveat when this host's connector requires inline copying. Omit it only
+when the actual tools support exact file/programmatic transfer both ways; do not
+infer that capability from the connector name.
 
 Include a local folder in that same question when the host has durable local
 access. In OpenCode, offer connected cloud or app-native storage too when its own
@@ -184,8 +189,12 @@ A project is a separate scientific notebook: existing restores its decisions,
 open questions and discussions; new starts an empty, separate record. This does
 not change available roles or reporting consent, which belongs to the chosen
 Benchside store. If the current project is already clear, reuse it without asking.
-Never merge by title. When returning, pass the selected `project_id` to `setup`;
-this reuses the same journal regardless of the app. For new local projects pass a
+Never merge by title. When returning, use the listing above followed by `recall`
+with the selected `project_id`; neither needs a new session or a save. For a
+read-only request, stop after recall and any relevant status reads. Do not call
+`setup`, start a role, refresh readable copies or offer sharing as a side effect.
+Only before the first recording operation in this conversation, call `setup`
+with that same `project_id` to get a fresh session ID. For new local projects pass a
 stable `project_key` (an actual project ID or absolute research folder) and a
 human-readable `title`. Native setup registers the actual journal document ID.
 
@@ -227,7 +236,12 @@ During first setup, explicitly ask about optional participation; do not defer th
 question until the end of the first scientific discussion. An instruction such
 as “do not send anything in this test” is a transmission restriction, not a saved
 participation choice: ask the compact invitation once and keep the restriction
-regardless of the answer. An explicit decline, deferral or request not to ask
+regardless of the answer. If they enable preferences while pausing sends for this
+chat, explain briefly that the preferences persist but this chat-specific pause
+is not a saved off setting; later chats still require the normal submission
+approvals. For a persistent pause, offer Decide later or disabling the relevant
+choices, without changing their answer automatically. An explicit decline,
+deferral or request not to ask
 participation questions is already an answer; honour it without another pitch.
 Never infer enabled choices, a decline or a deferral from silence. If the
 researcher does not answer, leave participation unasked and explain that setup

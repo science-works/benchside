@@ -101,7 +101,9 @@ integration test. The project source and researcher journals are separate.
   only for files just refreshed. Each includes all saved events, not just recent recall.
   Old unselected files are preserved and listed in `previous_copies_not_refreshed`;
   do not present them as current or delete them automatically.
-  A refresh also occurs after each journal append and during local project setup.
+  A refresh also occurs after each journal append and when a local project is
+  created or retitled. Reopening an unchanged project does not refresh its copies;
+  use `records.export` explicitly if a copy needs repair.
   If `readable_records_warning` is returned alongside a successful save, the
   scientific record is already saved: retry only `records.export`, never the
   recording action. Copies are generated views; edits do not change the journal.
@@ -111,6 +113,9 @@ integration test. The project source and researcher journals are separate.
 - `{"action":"projects"}` lists existing local app project IDs/titles.
 - `{"action":"setup","project_id":"<selected existing ID>","host":"unknown","surface":"unknown"}`
   starts a new session in an existing project, including one created by another app.
+  This writes session metadata: it is not needed for recall or status reads.
+  First list projects and call `recall`; call `setup` only before the first
+  recording operation in this conversation, then retain its session ID.
   Session app metadata is isolated; creation identity never changes.
   For new projects supply `project_key` instead and a friendly `title` based on
   the researcher's project description. When no useful name is known, ask once.

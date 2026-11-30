@@ -402,3 +402,27 @@ def test_demographic_preferences_restore_and_invalidate_native_usage_draft():
         }
     )
     assert not rejected["ok"] and "preferences changed" in rejected["error"]
+
+
+def test_fresh_native_inspect_recall_and_status_reads_require_no_save():
+    notebook = Notebook()
+    setup = notebook.setup()
+    context = {k: setup[k] for k in ("project_id", "session_id")}
+    notebook.run({"action": "notebook.decide", **context, "decision": "Report both recipes."})
+    notebook.run({"action": "notebook.question", **context, "question": "Which recipe is justified?"})
+    saved = notebook.document
+    inspected = run_native({
+        "action": "native.inspect", "workspace_id": notebook.workspace_id, "document": saved,
+    })
+    assert setup["project_id"] in inspected["projects"]
+    recall = notebook.run({"action": "recall", "project_id": setup["project_id"]}, save=False)
+    assert recall["ok"] and recall["changed"] is False
+    assert recall["result"]["recent_decisions"][0]["decision"] == "Report both recipes."
+    assert recall["result"]["open_questions"] == ["Which recipe is justified?"]
+    assert recall["markdown"] == saved
+    for action in ("participation.status", "sharing.status", "profile.status",
+                   "metascience.status", "sharing.history", "metascience.history"):
+        result = notebook.run({"action": action}, save=False)
+        assert result["ok"] and result["changed"] is False
+        assert result["markdown"] == saved
+    assert notebook.document == saved
