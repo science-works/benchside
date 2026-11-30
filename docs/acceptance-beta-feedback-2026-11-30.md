@@ -271,3 +271,56 @@ No consent is inferred or changed. Claude was not reinstalled/rerun for review.3
 Google Docs was not selected. These tests do not establish automatic skill
 discovery or broad model reliability. No receiver change, merge, public release,
 invitation check or Science Works submission was performed.
+
+### Final installed Claude 0.4.5 — 30 November 2026
+
+The manually updated plugin displayed `v0.4.5`. A fresh Claude Opus 5.5 Extra
+chat executed the installed runtime, which reported `0.4.5`; its bundled wheel
+SHA-256 matched the final tested release archive:
+`bcd8bc27e246f1fc078b14487ceb1edf97431fe122c984349e32c6c666a46954`.
+An earlier version probe had correctly caught the stale review.1/0.4.4 runtime;
+that probe was not counted as final-build acceptance evidence.
+
+In the existing synthetic two-project store, the first fresh chat was given only
+the store/project names and a read-only request. It discovered the private file
+artifact and returned the original exact decision and open question. The visible
+tool output returned `changed:false`, `saved:false`, revision 3, with no setup,
+role start, journal export, cloud update or collector call.
+
+A follow-up asked it to save exactly `Check both recipes on the same input.`
+The tool trace showed one setup and the decision in a single native batch, a
+version-guarded artifact update, a file readback with confirmation at revision 4,
+and a readable-journal refresh based on that save's version. Both the original
+decision and open question were retained. No onboarding was repeated.
+
+A separate fresh chat again received only store/project names and a read-only
+request. It recovered both decisions word for word and the unanswered question.
+It fetched the file, inspected/ran recall, then listed the artifact again. The
+artifact version stayed `1796063514-e7be`, the state-file hash matched before and
+after, and recall returned `changed:false` at revision 4. There was no session
+setup, journal refresh or save.
+
+Private test chats (account access required):
+
+- Version, read-only return and new save: https://claude.ai/chat/223b4838-620e-45e4-8273-277b11d1b357
+- Independent fresh recall: https://claude.ai/chat/44fa92ac-48e2-410c-9e31-9e6fe5d285c3
+- Final-build fresh setup: https://claude.ai/chat/151511ce-d6a6-480c-8d76-7495b078efb3
+
+The final-build fresh setup gave the agreed introduction, checked available
+storage and waited for the storage choice. Only the private file-artifact route
+was offered as usable in this chat. It created an owner-only store and isolated
+synthetic setup-check project, then verified an actual save/readback before
+asking one participation question with all five independent choices and the
+four responses (all, select, later, none). It did not ask for demographics or
+conversation sources. After selecting all five, the visible runtime confirmation
+showed `participation: configured`, gaps `scope: all_workflow`, feedback/usage
+on, invitations/analysis on, no invitations and `last_invitation: null`. Its
+read-only status batch returned `changed:false`; Recipe pilot stayed empty.
+The setup took about five minutes including verification and test answers.
+
+The complete final installed-Claude checks passed. These are focused synthetic
+acceptance checks, not a broad reliability study: the experimental Google Docs
+route, simultaneous writers, automatic role suggestion and production sending
+were not rerun. The existing 701-test suite, final archive smoke checks and
+prior ChatGPT/OpenCode acceptance evidence remain the other validation. No
+Science Works submission, study invitation check or receiver change occurred.

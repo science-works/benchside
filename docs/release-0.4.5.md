@@ -49,6 +49,8 @@ separate submission process from these downloadable packages.
 The reviewed changes pass 701 tests and CI on Python 3.11 and 3.14. Fresh
 ChatGPT and OpenCode checks confirmed exact recall without changing stored
 records, and a subsequent OpenCode save opened one session and refreshed the
-reading copy. Package checks exercise all eight roles, fresh-process persistence,
+reading copy. The final installed Claude 0.4.5 package also passed fresh setup,
+verified saving and exact fresh-chat recall without changing the notebook.
+Package checks exercise all eight roles, fresh-process persistence,
 readable exports and dependency integrity. See the
 [acceptance notes](acceptance-beta-feedback-2026-11-30.md) for test boundaries.
