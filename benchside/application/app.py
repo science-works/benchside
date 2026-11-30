@@ -95,8 +95,6 @@ class App:
                 self.journal.readable_records_warning = None
                 with readable_refresh() as readable:
                     result = self._dispatch(action, request)
-                    if action == "setup":
-                        readable.mark(self.paths, self.journal, result["project_id"])
                 if action == "setup":
                     exported = readable.results.get((self.paths.home.resolve(), result["project_id"]))
                     if exported:
@@ -257,6 +255,8 @@ class App:
                     return flow.history()
             raise ValidationError("Unknown sharing action")
         if action == "setup":
+            from benchside.infrastructure.readable_refresh import mark_readable
+
             # Stable host project identity, not a title that can be renamed or collide.
             host = request.get("host", "unknown")
             app_version = TypeAdapter(AppVersion).validate_python(
@@ -287,8 +287,10 @@ class App:
                     )
                 if title is not None:
                     identity = json.loads(config.read_text())
-                    identity["title"] = title
-                    atomic_json(config, identity)
+                    if identity.get("title") != title:
+                        identity["title"] = title
+                        atomic_json(config, identity)
+                        mark_readable(self.paths, self.journal, project_id)
             else:
                 key = request.get("project_key")
                 if not isinstance(key, str) or not key.strip():
@@ -300,6 +302,7 @@ class App:
                     if title is not None:
                         identity["title"] = title
                     atomic_json(config, identity)
+                    mark_readable(self.paths, self.journal, project_id)
             # Creation identity is immutable. Each caller gets its own app context,
             # so another agent opening the same project cannot relabel this session.
             session_id = uuid.uuid4().hex

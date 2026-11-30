@@ -118,3 +118,27 @@ def test_project_install_for_other_agents_does_not_register_claude_hooks(
     assert (project / ".bench/config.yaml").is_file()
     assert (project / ".agents/skills/benchside/SKILL.md").is_file()
     assert not (project / ".claude").exists()
+
+
+def test_new_projects_reuse_five_choices_without_inventing_deferred_profile_answers(paths):
+    app = App(paths)
+    app.run({"action": "setup", "project_key": "first"})
+    unasked_profile = app.run({"action": "profile.status"})
+    for channel in ("gaps", "feedback", "usage"):
+        choice = {"action": "sharing.consent", "channel": channel, "enabled": True}
+        if channel == "gaps":
+            choice["scope"] = "all_workflow"
+        app.run(choice)
+    for choice in ("invitations", "analysis"):
+        app.run({"action": "metascience.consent", "choice": choice, "enabled": True})
+    app.run({"action": "participation.set", "response": "configured"})
+    saved = {action: app.run({"action": action}) for action in (
+        "sharing.status", "metascience.status", "participation.status",
+    )}
+    fresh = App(paths)
+    fresh.run({"action": "setup", "project_key": "second"})
+    for action, expected in saved.items():
+        assert fresh.run({"action": action}) == expected
+    assert fresh.run({"action": "profile.status"}) == unasked_profile
+    assert fresh.run({"action": "sharing.history"}) == []
+    assert fresh.run({"action": "metascience.history"}) == []

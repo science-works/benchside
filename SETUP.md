@@ -159,13 +159,16 @@ whether that installation route and the required runtime/storage tools exist.
 Follow [guided onboarding](content/app/references/onboarding.md) rather than
 inventing a second setup process. Ask only what is not already known:
 
-- **Where should private records live?** Offer a durable local folder outside
-  Git, private app-native storage or a compatible connected store. Check actual
-  read, guarded-write and readback tools before offering cloud storage.
-  For local records, offer ODT (default), Markdown or both once alongside this
-  choice; preserve the saved preference on return. Follow onboarding to save it.
-- **Which project?** List existing projects in that store and continue the
-  selected one, or create a separate new project. Never merge projects by title.
+- **Where should private records live?** Show all usable routes together in the
+  first question: a durable local folder outside Git, private app-native storage,
+  or a compatible connected service such as Google Docs. Check this host's actual
+  read, guarded-write and exact-transfer tools; another app's connection does not
+  grant access here. Verify saving/restoring only in the chosen store. For local
+  records, state the ODT default and offer Markdown or both without a separate
+  questionnaire. Preserve existing preferences.
+- **Which project?** Reuse the selected project or a clear new project from the
+  request. Ask only when ambiguous. Never merge projects by title. New projects
+  in the same store inherit its storage, format and participation settings.
 - **Optional metascience participation?** Explain the independent choices and
   preserve existing preferences. Offer **Enable all five**, **Choose specific
   categories**, **Decide later**, then **Decline all**, with no recommended or
@@ -173,9 +176,11 @@ inventing a second setup process. Ask only what is not already known:
   no five-question reconfirmation is needed. Declining or deciding later never
   blocks use. Follow onboarding for the separate source and submission approvals.
 
-Offer the optional discipline/career-stage question as described in onboarding;
-it is not required. Then ask what the researcher wants help with and choose a
-suitable role or notebook-only action. They do not need to learn slash commands or choose a permanent role.
+Aim for two main choices: storage and participation, then the research discussion.
+Defer optional discipline/career-stage questions until the researcher asks or
+prepares their first usage report; defer conversation-source selection until an
+actual analysis request. If the research task is already clear, start there.
+They do not need to learn slash commands or choose a permanent role.
 
 Private records and optional submissions are separate. Do not upload notebooks
 or research documents to Science Works. Setup consent does not approve a gap,

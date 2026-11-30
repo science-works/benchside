@@ -143,10 +143,16 @@ required even on the first inspection. This does not require decoding the payloa
 {"action":"native.inspect","workspace_id":"<notebook workspace_id>","document":"<complete state block>"}
 ```
 
-For an existing project, use its `project_id` in the inner `setup` request and
-pass its registered `project_document` alongside it. This is how another app
-continues the same project without creating a duplicate. The project document ID
-must match the saved registration. Never select by title alone.
+For a read-only return, follow `native.inspect` with `native.run` containing
+`{"action":"recall","project_id":"<selected ID>"}`. No session or `setup` is needed.
+Relevant status reads are also read-only. A `changed:false` result needs no cloud
+save or readable-journal refresh.
+
+Only before the first recording operation in this conversation, use the existing
+`project_id` in the inner `setup` request and pass its registered `project_document`
+alongside it. This opens a session and changes the notebook; save it with the
+normal guarded protocol (or batch it with the justified recording). The project
+document ID must match the saved registration. Never select by title alone.
 
 For a new project create a private journal document. Use its actual document ID
 as `project_key`. Call `native.run` with the ordinary `setup` request:

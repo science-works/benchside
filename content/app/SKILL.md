@@ -29,14 +29,47 @@ On first introduction, use [the approved explanation](references/introduction.md
 For ordinary-chat suggestions or host setup, read [discovery](references/discovery.md).
 Offer a small Benchside notebook action when that is enough; a role is optional.
 
+## First setup: two choices, then research
+
+For a **new store**, read [onboarding](references/onboarding.md) and use this order:
+
+1. Run the installed runtime and inspect storage capabilities without creating
+   research records. Show [the introduction](references/introduction.md) briefly.
+2. **Ask where to keep the Benchside records and wait for the answer before
+   creating a store or saving a test record.** Show usable storage routes together.
+   A requested notebook name, project title or “set it up” is not a choice of
+   storage service or directory. Even with one route, propose it and wait.
+3. Verify the chosen store, then **ask the single participation question and wait**:
+   explain the five independent choices, then offer Enable all five / Choose
+   specific categories / Decide later / Decline all, with no preselection.
+   “Nothing should be sent” is a transmission restriction, not an answer to that
+   setup question. Keep the restriction even if preferences are enabled; explain
+   that a chat-specific pause is not saved as a persistent off preference. If the
+   researcher explicitly declines, defers or asks to skip participation questions,
+   honour that instead of asking again.
+4. Save the actual choices, confirm briefly, then start the research discussion.
+   Leave optional demographics and conversation-source selection for later.
+
+Reuse an explicitly chosen location or saved choices from the **same selected
+store**; never ask them again just because a project, chat, role or package changes.
+Do not copy preferences from another store. If execution or durable storage is
+unavailable, explain the limitation rather than asking questions you cannot save.
+Do not describe first setup as complete while a required choice is still unasked.
+
 ## Start or return
 
 Read [onboarding](references/onboarding.md) on first use or a storage change.
 First run `{"action":"version"}` through the installed entry point. Reading a
 manifest or creating a plugin does not prove execution. Check execution, durable
 private memory and optional sending separately, as described in onboarding.
-On return, restore and read the existing project; do not repeat synthetic writes
-or connection checks unless re-verification is requested or a changed capability
+On return, list projects with `projects` (local) or `native.inspect` (cloud), then
+`recall` the selected `project_id`. Recall and status reads need no session.
+For read-only requests, do not call `setup`, `start`, `records.export` or sharing
+check-ins; do not refresh readable copies or save an unchanged cloud notebook.
+Call `setup` only when creating a project or just before the first recording
+operation in this conversation (including starting a role sitting), then keep
+that new session ID for subsequent writes. Do not repeat synthetic writes or
+connection checks unless re-verification is requested or a changed capability
 needs checking. Preserve the saved participation choices.
 If a capability is missing, state the precise limitation once; do not keep asking
 the researcher to enable tools the account does not offer. Research discussion
@@ -88,9 +121,12 @@ choices. Keep existing preferences when returning. Declining or deciding later
 leaves unchosen options off and does not block scientific work. Defer choosing
 conversation sources and supporting activity categories until the first actual
 analysis; opting in alone does not grant access to any source.
-Offer optional broad discipline (choose any that apply) and career-stage categories during setup. Ask
-separately whether to include them in reviewed usage reports; preserve existing
-choices and never infer a demographic answer. Skipping does not affect any role.
+Keep first setup to the storage and participation choices when the project is
+already clear. Defer optional broad discipline and career-stage questions until
+the researcher asks to add a profile or prepares a first usage report. Ask
+separately whether to include those selections in reviewed usage reports; preserve
+existing choices and never infer an answer or record a skip before asking.
+Skipping does not affect any role.
 
 Run `recall` for the selected project. For notebook-only work, use `notebook.decide`,
 `notebook.record`, `notebook.question` or `notebook.answer` without starting a role.
@@ -142,6 +178,17 @@ open. Only explicitly concluded or abandoned work changes those counts.
 Older saved sittings retain their original rules. If `start` reports
 `role_update_available`, explain this only when it matters; a new broad sitting
 can be opened with `new_sitting:true` without changing or closing the old one.
+
+## Carry the work forward
+
+When accessible data or scripts could answer the researcher's question, offer a
+bounded inspection or check using this host's tools. Follow existing permission
+and scope; do not limit help to numbers typed in chat. Be clear when a check was
+only proposed, actually run, or failed. Save useful provenance privately using
+[records of checks and next steps](references/app-api.md#checks-and-next-steps).
+After an agreed decision, offer a relevant draft or next action while preserving
+the decision's exact wording. At a natural pause, one next-role suggestion with a
+specific reason can help; reuse this project and respect a declined offer.
 
 ## Optional sharing
 

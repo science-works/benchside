@@ -1,4 +1,13 @@
-# Optional problem context (Benchside 0.3.0)
+# Optional problem context
+
+Current capture guidance: record a dataset's stated version, release or download
+date in `dataset_version`; a date-only download does not need an invented version.
+Keep attempted workarounds and their outcomes distinct from suggestions. If useful,
+ask once whether an attempt helped, partly helped or failed, retaining limitations
+and unknowns. See [the sharing guide](../content/app/references/sharing.md) for the
+current broad-report format and the independent consent and review requirements.
+
+## Original 0.3.0 implementation note
 
 Gap records can carry an optional context object with public tool/dataset names,
 versions actually used, workflow area, frequency, impact, workaround and desired

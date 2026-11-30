@@ -72,7 +72,12 @@ Description and optional excerpt are each at most 2000 UTF-16 characters.
 `workaround_status` can be `model_suggested`, `researcher_tried`, or
 `researcher_reported_helpful`. Use the last only for an explicit report of benefit,
 retaining any limitations in the workaround text. A proposed solution is not a
-tried one; trying it is not proof it helped. Omit status when unknown.
+tried one; trying it is not proof it helped. When the result is missing and useful,
+ask once at a natural pause whether it helped, partly helped or failed. Do not ask
+again if already answered. For a failed or inconclusive attempt, use
+`researcher_tried` and describe that outcome in `context.workaround`; for explicitly
+reported partial benefit, use `researcher_reported_helpful` and retain the limit.
+Omit status when unknown. No additional outcome category is required.
 
 An optional `deidentified_excerpt` preserves a short actual conversation passage
 that substantiates the workflow problem. Before recording it, replace names,
@@ -101,6 +106,10 @@ Workflow gaps can include an optional `context` object. Supported text fields ar
 characters). Use only the relevant fields; omit unknown values and the entire
 object when there is nothing to add. The existing kind-specific fields remain.
 Record the version actually used, never guess it or substitute the newest release.
+`dataset_version` accepts a version, release or download date. If a public dataset
+has no release identifier, preserve the known date, for example “No release stated;
+downloaded 2026-11-20”. Do not invent a version number, infer that download date is
+release date, or ask for both when one is all the researcher knows.
 Use public tool/dataset names only; private dataset identifiers and scientific
 details stay private. Context is included in the same reviewed payload and
 subject to the same redaction and approval checks.
@@ -217,6 +226,9 @@ without interrupting their work or creating an unsolicited automation.
 
 ## Optional demographic categories
 
+Offer these optional questions when the researcher asks for a profile or prepares
+a first usage report, not during first setup. An unasked profile stays unset;
+do not invent a skip. Preserve existing choices and do not re-ask after a skip.
 `profile.status` returns the private profile and its revision (zero means no
 choice has been saved). `profile.set` replaces it:
 

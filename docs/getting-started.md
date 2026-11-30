@@ -239,8 +239,9 @@ unlinked records remain unlinked. It describes a participating store, not an exa
 person. You can stop any reporting choice at any time and ask to see previous
 submission receipts.
 
-Setup also offers optional broad discipline and career-stage categories. Skip
-either, keep them private, or separately choose to include them in reviewed usage
+Later, when you prepare a usage report or ask to add a profile, Benchside can
+offer optional broad discipline and career-stage categories. Skip either, keep
+them private, or separately choose to include them in reviewed usage
 reports. They help describe participating installations; they do not change
 which roles you can use. No name, institution or free-text demographic answer is
 requested. These fields are absent from individual workflow observations,
