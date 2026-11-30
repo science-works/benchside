@@ -245,6 +245,31 @@ optional usage only counts these events in `records.record`. Legacy CLI supports
 Update all clients sharing a store before recording questions; older runtimes
 cannot read the new question events.
 
+### Checks and next steps
+
+Use existing `sources` and `details` for private evidence from host tools; no new
+action or attachment field is needed. Identify the inspected input and script in
+`sources`. In `details`, record the command, parameters or relevant versions,
+observed output, and what remains unverified. Only record checksums calculated by
+a tool. A path is a locator, not an uploaded attachment or a backup; another host
+may not have access to it. Do not promise reproducibility from a checksum alone.
+
+For example, after actually running a synthetic `python check.py input.csv`, a
+`results` role record could have a summary “Both specified recipes were checked”,
+sources identifying those two files, and details stating the command, the observed
+difference between the recipes and any unchecked assumptions. Use actual results
+and tool-calculated hashes, not values invented to complete this example.
+Outside a role, use `notebook.record` with `kind:"evidence"` and inspected sources;
+inside a role, use `record` with that role's record kind. A proposed script goes
+in a clearly labelled proposal, not a claim that analysis was completed.
+
+After a saved decision, a README draft or analysis plan can reference its returned
+ID in the record's details. Keep the researcher's decision unchanged. Apply file
+edits only within the authorised scope, verify them, and distinguish a draft from
+a completed change. When handing off to another role, recall this same project;
+do not copy records into a new project or repeat onboarding. References, hashes,
+scientific results and private decisions are not optional workflow-report fields.
+
 ### Corrections and faithful recall
 
 `record` entries are append-only, with no automatic supersession field. To correct

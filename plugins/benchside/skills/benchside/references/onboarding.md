@@ -7,6 +7,15 @@ choices: where private research records live, and optional contributions to Scie
 Use [the short introduction](introduction.md) if it has not already been shown;
 then continue the setup the researcher agreed to.
 
+Aim for two main choices: storage, then participation. Show usable storage routes
+together at the first question; do not hide connected or app-native options behind
+an extra menu. Reuse an existing project or one already clear from the request;
+ask about the project only if it is ambiguous. Explain the default readable format
+briefly and allow a change, rather than adding a format questionnaire. Defer optional
+profile questions and analysis-source selection until relevant. These are fewer
+questions, not fewer capability, consent or save/readback checks. Existing stores
+keep their choices across new projects, chats, roles and package updates.
+
 ## Inspect capabilities, then verify the researcher's choices
 
 Inspect the current host's actual tools and installed connectors. Check code
@@ -98,11 +107,23 @@ their plugin/runtime, then verify recall in each app before recording more work.
 
 ## Ask where records should live
 
-Offer only locations the host can actually access, and explain which still need
-verification. Ask a short question, for example:
+Inspect all available storage tools first, then offer the usable routes together,
+using actual service names. Explain which still need a chosen-store save/restore
+probe. For example, in a Claude session with suitable native-file and Google Docs
+connector tools, the first question could be:
 
-> Where would you like Benchside to keep your research records: this computer,
-> your app's private Benchside folder/Space, or a connected storage service?
+> Where would you like your Benchside records: Claude's private storage or your
+> connected Google Docs? I'll check saving and restoring in the one you choose.
+
+Include a local folder in that same question when the host has durable local
+access. In OpenCode, offer connected cloud or app-native storage too when its own
+tools can use them. A connection in Claude does not grant OpenCode access. Google
+Docs is a separate connector, not the unsupported Claude Docs notebook route.
+Omit inaccessible routes; name a blocked route and its missing capability only
+when relevant to the researcher's request. Do not write test notebooks to every
+connected account before the researcher chooses. If only one route is available,
+propose that location directly and let them choose another instead of showing a
+menu of unavailable services.
 
 Respect a location already chosen by the researcher; confirm it by reading it,
 not by asking the same question again. Native cloud storage can be used by a
@@ -138,20 +159,21 @@ For native/connected storage, save the notebook locator and workspace ID in a
 private host-discoverable index. Always restore the complete notebook before
 continuing. The local path preference does not redirect native requests.
 
-For local storage, include one optional question with the storage choice:
-“Which format would you like for your readable records: ODT (default), Markdown,
-or both?” First read `records.preferences`; preserve a configured choice rather
-than asking on each visit. Save the answer with `records.configure` (`format` is
-`odt`, `markdown` or `both`). If the researcher skips the choice, explain that ODT
-will be used and save that default so it is not asked again. This applies to all
-projects in this store and can be changed later. It does not alter the agent's
-journal format or sharing consent. For cloud documents, explain the host's native
-format; only offer downloadable formats its tools actually support.
+For local storage, first read `records.preferences` and preserve any configured
+choice. Briefly include “Readable ODT documents; Markdown or both are available
+if you prefer” with the storage proposal. Do not add a separate format question.
+Use `records.configure` with the requested format (`odt`, `markdown` or `both`),
+or save the stated ODT default once the local storage choice is agreed. The choice
+applies to every project in this store and can change later; it does not alter the
+agent's journal format or sharing consent. For cloud storage, explain the host's
+readable document/file format; only offer exports its tools actually support.
 
 ## Choose the project and prove continuity
 
 For local storage, call `projects`. For document storage, call `native.inspect`.
-Show existing titles/IDs and let the researcher select one or create a new project.
+If the project is ambiguous, show existing friendly titles and let the researcher
+select one or create a new project; expose IDs only to disambiguate. If the request
+already names a clear new project, use it without a second project-name question.
 A project is a separate scientific notebook: existing restores its decisions,
 open questions and discussions; new starts an empty, separate record. This does
 not change available roles or reporting consent, which belongs to the chosen
@@ -202,14 +224,20 @@ opens the same store. Returning to a project or changing storage settings is not
 an invitation to ask for consent again. Let the researcher reopen these choices
 at any time.
 
-Use a short invitation, for example:
+Use one compact invitation that explains all five choices, for example:
 
 > Would you like to contribute to Science Works' research on how AI is used in
-> science? You can enable all five options below, choose specific categories,
-> decide later, or decline all. You can change your choices at any time.
+> science? The options are reviewed workflow problems, usability feedback, usage
+> counts, occasional survey invitations, and private analysis of up to 20 relevant
+> conversations from the previous complete week, with sources chosen separately.
+> Scientific findings and raw chats stay private. A random ID groups this store's
+> contributions over time. You review reports before sending; each survey explains
+> its own terms before you participate. You can change these choices anytime;
+> stopping sharing does not delete previously submitted data.
 
-Briefly explain the five categories below and the privacy, review and random-ID
-terms before asking for a choice. Present these setup options in this exact order:
+Keep explanations readable; the details below guide the agent, not a script to
+recite or a technical questionnaire. Answer questions about any choice before
+saving it. Present these options together in this exact order:
 
 1. **Enable all five** — choose workflow observations, usability feedback, usage
    counts, survey invitations and private selected-conversation analysis together.
@@ -316,9 +344,9 @@ route or connector is working. A saved preference can remain pending deployment.
 
 ## Keep the remaining setup short
 
-The essential questions are where records live, which existing/new project to use,
-and whether to contribute to metascience. Ask one optional scientific-context
-question if the conversation has not already answered it:
+After the storage and participation choices are saved, move into the research
+discussion. Ask a scientific-context question only if the original request has
+not already supplied the task:
 
 > What are you working on, and what would you like help with first?
 
@@ -326,7 +354,10 @@ Use that answer to suggest a useful role or notebook-only help; all eight roles 
 fixed role, institution, email address or demographic profile. Ask for source
 documents or more scientific detail when the actual task needs them.
 
-Offer one optional demographic question, following [sharing](sharing.md):
+Do not add demographic questions to first setup. Leave an unasked profile unset;
+do not record a skip on the researcher's behalf. Later, when they ask to add a
+profile or prepare their first usage report, offer one optional question following
+[sharing](sharing.md). Read `profile.status` first and preserve saved choices:
 
 > Would you like to add your broad research discipline and career stage? You can
 > skip either. If you choose to include them in reviewed usage reports, they help
@@ -338,7 +369,7 @@ in usage reports or keep them private. This does not turn on usage reporting.
 Use `profile.status` to preserve existing choices; do not ask again on every visit.
 When an unset profile is skipped, run
 `{"action":"profile.set","demographics":{},"include_in_usage":false}` so the
-nonzero profile revision records that setup already offered the question.
+nonzero profile revision records that the optional question was already offered.
 Use an empty object, not `[]` or an empty discipline list. Do not clear an
 existing profile because the researcher skipped a repeat question. A changed
 profile requires a fresh usage preview. These categories do not gate any role or

@@ -88,9 +88,12 @@ choices. Keep existing preferences when returning. Declining or deciding later
 leaves unchosen options off and does not block scientific work. Defer choosing
 conversation sources and supporting activity categories until the first actual
 analysis; opting in alone does not grant access to any source.
-Offer optional broad discipline (choose any that apply) and career-stage categories during setup. Ask
-separately whether to include them in reviewed usage reports; preserve existing
-choices and never infer a demographic answer. Skipping does not affect any role.
+Keep first setup to the storage and participation choices when the project is
+already clear. Defer optional broad discipline and career-stage questions until
+the researcher asks to add a profile or prepares a first usage report. Ask
+separately whether to include those selections in reviewed usage reports; preserve
+existing choices and never infer an answer or record a skip before asking.
+Skipping does not affect any role.
 
 Run `recall` for the selected project. For notebook-only work, use `notebook.decide`,
 `notebook.record`, `notebook.question` or `notebook.answer` without starting a role.
@@ -142,6 +145,17 @@ open. Only explicitly concluded or abandoned work changes those counts.
 Older saved sittings retain their original rules. If `start` reports
 `role_update_available`, explain this only when it matters; a new broad sitting
 can be opened with `new_sitting:true` without changing or closing the old one.
+
+## Carry the work forward
+
+When accessible data or scripts could answer the researcher's question, offer a
+bounded inspection or check using this host's tools. Follow existing permission
+and scope; do not limit help to numbers typed in chat. Be clear when a check was
+only proposed, actually run, or failed. Save useful provenance privately using
+[records of checks and next steps](references/app-api.md#checks-and-next-steps).
+After an agreed decision, offer a relevant draft or next action while preserving
+the decision's exact wording. At a natural pause, one next-role suggestion with a
+specific reason can help; reuse this project and respect a declined offer.
 
 ## Optional sharing
 
