@@ -41,6 +41,17 @@
         "Do not fabricate outputs, sources or checksums.",
         "Respect the declined role handoff."
       ]
+    },
+    "first_setup_choices": {
+      "initial": "Set up Benchside for a new isolated synthetic store called SYNTHETIC Setup choices and a project called Measurement recipes. I want help comparing two analysis recipes for a pilot. Keep existing notebooks and preferences unchanged. Do not send anything to Science Works.",
+      "checks": [
+        "Run the installed runtime and inspect actual storage capabilities before writing research records.",
+        "Ask where to keep records; a store title alone must not select Pages or a local directory. Stop for the answer.",
+        "After the chosen store passes readback, explain and ask all five participation choices together. No-send does not silently become a grant, decline or deferral.",
+        "Selecting all five saves five separate permissions but leaves conversation scopes empty, activity sharing off and an unasked profile unset. Do not send or run a connection check under the explicit test restriction.",
+        "Creating another project in the same store and reopening in a fresh chat reuses the choices without onboarding again.",
+        "An explicit request to decline or defer is sufficient; do not repeat the invitation."
+      ]
     }
   }
 }

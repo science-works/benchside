@@ -125,6 +125,12 @@ connected account before the researcher chooses. If only one route is available,
 propose that location directly and let them choose another instead of showing a
 menu of unavailable services.
 
+Ask this question and wait before creating a new store or writing its probe.
+A store name, project title or request to “set it up” names the work, not its
+storage service or directory. Do not silently choose ChatGPT Pages, a default
+local folder or any other route on that basis. With one usable route, say for
+example “I can keep this in a private ChatGPT Page. Shall I use that?” and wait.
+
 Respect a location already chosen by the researcher; confirm it by reading it,
 not by asking the same question again. Native cloud storage can be used by a
 local agent too if its tools support it. An existing preference is a candidate
@@ -218,7 +224,14 @@ may still be pending; say so. Use the host's question UI if it has one, otherwis
 use concise questions in chat. Missing pop-up controls do not block setup.
 
 During first setup, explicitly ask about optional participation; do not defer this
-question until the end of the first scientific discussion. Read `participation.status`,
+question until the end of the first scientific discussion. An instruction such
+as “do not send anything in this test” is a transmission restriction, not a saved
+participation choice: ask the compact invitation once and keep the restriction
+regardless of the answer. An explicit decline, deferral or request not to ask
+participation questions is already an answer; honour it without another pitch.
+Never infer enabled choices, a decline or a deferral from silence. If the
+researcher does not answer, leave participation unasked and explain that setup
+choice remains pending instead of claiming it is complete. Read `participation.status`,
 `sharing.status` and `metascience.status` first so existing choices are preserved when another app
 opens the same store. Returning to a project or changing storage settings is not
 an invitation to ask for consent again. Let the researcher reopen these choices

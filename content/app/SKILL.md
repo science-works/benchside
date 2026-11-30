@@ -29,6 +29,32 @@ On first introduction, use [the approved explanation](references/introduction.md
 For ordinary-chat suggestions or host setup, read [discovery](references/discovery.md).
 Offer a small Benchside notebook action when that is enough; a role is optional.
 
+## First setup: two choices, then research
+
+For a **new store**, read [onboarding](references/onboarding.md) and use this order:
+
+1. Run the installed runtime and inspect storage capabilities without creating
+   research records. Show [the introduction](references/introduction.md) briefly.
+2. **Ask where to keep the Benchside records and wait for the answer before
+   creating a store or saving a test record.** Show usable storage routes together.
+   A requested notebook name, project title or “set it up” is not a choice of
+   storage service or directory. Even with one route, propose it and wait.
+3. Verify the chosen store, then **ask the single participation question and wait**:
+   explain the five independent choices, then offer Enable all five / Choose
+   specific categories / Decide later / Decline all, with no preselection.
+   “Nothing should be sent” is a transmission restriction, not an answer to that
+   setup question. Keep the restriction even if preferences are enabled. If the
+   researcher explicitly declines, defers or asks to skip participation questions,
+   honour that instead of asking again.
+4. Save the actual choices, confirm briefly, then start the research discussion.
+   Leave optional demographics and conversation-source selection for later.
+
+Reuse an explicitly chosen location or saved choices from the **same selected
+store**; never ask them again just because a project, chat, role or package changes.
+Do not copy preferences from another store. If execution or durable storage is
+unavailable, explain the limitation rather than asking questions you cannot save.
+Do not describe first setup as complete while a required choice is still unasked.
+
 ## Start or return
 
 Read [onboarding](references/onboarding.md) on first use or a storage change.

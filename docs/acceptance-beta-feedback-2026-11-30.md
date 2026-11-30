@@ -129,13 +129,12 @@ snapshot and confirmed both projects, the exact strings, an unset profile,
 sharing off, no analysis scopes and empty submission histories. Every inspection
 returned `changed:false`.
 
-**Setup issue still open:** ChatGPT created the named synthetic store as native
+**Initial setup failure (addressed in the review.2 retest below):** ChatGPT created the named synthetic store as native
 Pages without asking the storage question, and left participation `unasked`
 after the explicit “do not send anything” test instruction. It did not invent a
 consent grant or a refusal. Thus memory and project inheritance passed, but this
 run does **not** establish that ChatGPT follows the intended two-choice setup.
-Its storage-selection instruction should be made more prominent and retested
-before calling the onboarding flow consistent across apps. Claude followed the
+This prompted the instruction change and retest below. Claude followed the
 choices, although its final setup explanation was still longer than necessary.
 
 Google Docs was inspected as an option, not selected or proven durable in these
@@ -144,3 +143,72 @@ implicit skill discovery. No scientific-accuracy claim follows from the exact
 recall checks. No Science Works submission, receiver deployment, merge or public
 release was performed. Personal test-chat links and screenshots remain outside
 the repository.
+
+
+### ChatGPT and OpenCode setup retest — review.2
+
+The main skill now puts the two-choice sequence before the general startup flow:
+ask and wait for storage, verify the chosen store, then ask and wait for the
+single participation invitation. A notebook/project name does not select a
+storage service. A no-send constraint does not answer participation, and remains
+binding after preferences are enabled. Explicit refusal, deferral or a request
+to skip that question is respected. Existing stores reuse their saved choices.
+The behavioural fixture includes this first-setup case and its boundaries.
+
+The existing private ChatGPT test plugin was updated to `0.4.5-review.2` without
+changing its identity, audience or configuration. Its skill and onboarding files
+were read back and matched the source. The bundled runtime is still development
+version `0.4.4`; its wheel SHA-256 is
+`4a7499024b9f1713be3a25d8d8302c9334beb8fcb9d4d0adb6c194db2e02ed17`.
+The exact review.2 ZIP passed the offline package smoke checks described above;
+role compilation, generated source copies, fixture JSON and whitespace checks
+also passed. The 696-test result above is from the earlier implementation check;
+this retest changes instructions and the behavioural fixture, not runtime code.
+
+**ChatGPT:** the initial prompt named a new isolated store and research project,
+requested help comparing pilot analysis recipes, and prohibited Science Works
+sends. It did not coach the expected questions. ChatGPT first offered private
+ChatGPT storage and connected Google Docs together, then waited. After the test
+selected ChatGPT storage, it created the private Space, saved/read back a
+separately labelled probe, then asked one participation question with all five
+choices and the four agreed responses. No profile or source-selection questions
+were inserted. Selecting all five preserved the no-send/no-invitation constraint.
+
+It saved the exact decision and question used above, and created Booking pilot
+in the same store without repeating setup questions. A fresh chat was given
+only store/project names and a recall request, not the expected strings or a
+notebook link. It found the notebook and returned both strings exactly, with
+separate project records and shared participation settings. The saved notebook
+remained at revision 3 with the same state-block hash after that recall.
+
+Independent connector reads and packaged-runtime inspection confirmed all five
+preferences, `all_workflow` scope, an unset profile (revision 0), no analysis
+sources, no invitation check and empty submission histories. Booking pilot had
+no scientific records; Measurement recipes held one decision and one open
+question. The verification calls returned `changed:false`.
+
+**OpenCode:** `opencode/deepseek-v4.1-flash-free` used the packaged review.2 skill
+and runtime with isolated OS storage preferences and disabled collector endpoints.
+It asked for the local storage location first, then offered the same five choices
+in one question. It retained the no-send constraint, saved the exact decision and
+question, and created the second project without repeating onboarding. Runtime
+inspection confirmed the same five choices, deferred profile/source selection,
+ODT preference and empty sending histories.
+
+An initial restore attempt was excluded as independent recall evidence because
+it read the local test prompts. A subsequent fresh session used a separate folder
+containing only the skill and launcher, with access restricted to the chosen
+store and its preference. It retrieved both exact strings from the notebook,
+confirmed project separation and reused settings. This checks explicit skill
+loading and the packaged runtime, not automatic skill discovery or a fresh
+OpenCode installation. The globally installed release was not replaced.
+
+**Small remaining OpenCode behaviour:** despite a read-only recall request, that
+model called `setup` for the two existing projects. Scientific journals and saved
+preferences stayed byte-identical, but two session records were added and the
+derived ODT files were refreshed. Thus recall and settings reuse passed; a
+strictly write-free local restore did not. No send or invitation check occurred.
+
+Google Docs was offered but not selected or tested for persistence. Claude remains
+on the previously tested review.1 private build; it was not rerun in this follow-up.
+No merge, receiver change, Science Works submission or public release was made.
