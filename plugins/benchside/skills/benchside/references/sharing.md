@@ -210,9 +210,9 @@ keep their supported format.
   In Claude chat (web, desktop), a tunnel refusal usually means code
   network access is off. The researcher can open Settings → Capabilities, switch on
   Allow network egress, keep "Package managers only", and add
-  `ingest.benchside.science.works` under Additional allowed domains (verified on
-  an individual plan). Team/Enterprise owners control this for everyone. In
-  Claude Code, approve the domain when asked. Elsewhere it is usually an
+  `ingest.benchside.scienceworks.org` under Additional allowed domains.
+  Team/Enterprise owners control this for everyone. In Claude Code, approve the
+  domain when asked. Elsewhere it is usually an
   institutional firewall. Never change settings yourself.
 - `sharing.history` returns receipts. Give the researcher the channel, digest and
   received date for an operator-assisted removal request. New contributions can additionally
@@ -276,3 +276,15 @@ received. Aggregate reports count the latest accepted profile per participating
 store; each selected discipline counts once, so discipline totals can exceed
 the number of installations. New pseudonymous contributions can be grouped with it internally; published
 reports should contain aggregate counts, not identifiers or raw responses.
+
+## Collector address updates
+
+The current default is `https://ingest.benchside.scienceworks.org`. Older packages
+may use `https://ingest.benchside.science.works`, which remains supported. Keep
+explicit endpoint overrides unchanged. If an update changes a pending draft’s
+destination, redisplay it with `sharing.drafts`; explain the address change and,
+only with agreement, prepare a replacement using `sharing.preview`. Show the
+complete payload and new destination for approval before sending. Never retarget
+a saved draft silently or infer new approval from the unchanged payload digest.
+Survey participation tied to the old destination also needs renewed acceptance.
+The researcher may need to allow the new domain in their host’s network settings.

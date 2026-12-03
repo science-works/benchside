@@ -11,18 +11,18 @@ has been tested. A local agent with a durable folder is another supported route.
 ## Prepare
 
 Use invented research and a separate demo notebook/folder. Verify a save and a
-fresh-chat restore in that account. The host must be able to send an approved
-request to `https://ingest.benchside.science.works`; permission to run Benchside
-and permission to access the network are separate. Keep failed sends pending.
-No Cloudflare or reporting credentials belong in the user's plugin.
+fresh-chat restore in that account. Use a local test receiver or stub for sending;
+do not send anonymous test records to either production hostname. If no isolated
+receiver is configured, stop at the sharing preview. See the
+[test setup](endpoint-testing.md) for per-channel endpoint overrides. Permission
+to run Benchside and permission to access the network are separate. Keep failed
+sends pending. No Cloudflare or reporting credentials belong in the user's plugin.
 
-The normal GitHub import runs daily. It is **not** a real-time watcher and excludes
+For real contributions, the normal GitHub import runs daily. It is **not** a real-time watcher and excludes
 registered synthetic submissions. The 29 October demo watchers have ended.
-For an immediate operator check, run the normal **Benchside reporting** workflow
-manually after sending, then check its synthetic exclusions. Showing the full
-synthetic problem in a separate demo report requires an explicitly started demo
-reporting run. Do not remove the test marker or include it in research statistics
-to make a demo appear. Colleagues need private repository access to view reports.
+Local/stub tests do not feed that production report. Older registered test markers
+are historical exclusions, not permission to submit new tests to production.
+Colleagues need private repository access to view production reports.
 
 ## First prompt
 
@@ -60,11 +60,14 @@ Opt into problem sharing after its explanation, leaving other channels off for
 this short demo. Review the exact proposed payload and destination. Keep the
 marker, public tool version, workaround and impact; omit donor counts, research
 questions, hypotheses and sample details. Approve only after reading the preview.
-The agent sends it and shows the receipt; no manual receipt transfer is part of
-ordinary collection. A generated receipt or a confident chat answer is not proof
-of delivery: the operator checks the matching stored bytes/digest.
+With an isolated test receiver configured, the agent sends it there and shows
+the test receipt. Otherwise stop at the preview. A generated receipt or a confident
+chat answer is not proof of delivery: the operator checks the matching test
+storage bytes/digest. These checks do not establish production delivery.
 
 ## Where data appears
+
+For real approved contributions, the production route is:
 
 Research discussion → private records → reviewed workflow problem → HTTPS
 receiver → private Cloudflare storage → daily GitHub import.
