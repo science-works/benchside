@@ -68,3 +68,9 @@ uploads. Each batch needs review.
 
 `bench share history` returns receipts for review and operator-assisted removal.
 Never claim a send succeeded unless the command confirms a verified receipt.
+
+If a package update changes the collector address, a pending draft still needs
+review and approval for its new destination. Use the draft/replacement flow above;
+do not silently retarget it or overwrite an explicit endpoint setting. The current
+default is `https://ingest.benchside.scienceworks.org/v1/gaps`; the old
+`https://ingest.benchside.science.works/v1/gaps` remains supported.

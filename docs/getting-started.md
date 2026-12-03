@@ -297,7 +297,7 @@ validates and stores submissions, and [tools-science-works](https://github.com/L
 runs the reporting import. Researchers do not need access to either repo.
 
 Every production installation—Git, terminal, Claude or OpenAI—uses the same
-Science Works HTTPS API at `https://ingest.benchside.science.works`. An HTTPS API
+Science Works HTTPS API at `https://ingest.benchside.scienceworks.org`. An HTTPS API
 is a secure web address that software sends requests to. Its paths separate the
 kinds of approved submission: `/v1/gaps`, `/v1/feedback`, `/v1/usage`, `/v1/surveys`
 and `/v1/activity`; `/v1/studies` provides the optional survey catalog.

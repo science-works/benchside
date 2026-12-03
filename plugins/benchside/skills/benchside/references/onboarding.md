@@ -51,7 +51,7 @@ and what has not been tested; do not infer capabilities from a plan name.
 `connection.check` performs only a bounded GET of the public Science Works study
 catalog. It sends no contributor ID or research content, opens no private store,
 changes no consent and submits no record.
-The request contacts `ingest.benchside.science.works`; normal request metadata
+The request contacts `ingest.benchside.scienceworks.org`; normal request metadata
 includes the connection's source address, request time and Benchside version.
 Do not describe it as sending no information at all. A successful check proves reachability,
 not POST permission or delivery. Only an approved submission with a matching
@@ -326,7 +326,7 @@ join a study, schedule analysis, or approve a submission. Keep those separate
 choices as described below, and preserve previously saved scopes/preferences.
 It does not change an existing instruction such as “do not send test data”.
 
-Sending needs network access to `ingest.benchside.science.works`. If the
+Sending needs network access to `ingest.benchside.scienceworks.org`. If the
 researcher turns on any choice that sends data and your commands run in
 Anthropic's cloud (claude.ai or Claude Desktop chat), tell them once how to allow
 that domain (steps in [sharing](sharing.md)); until then, reviewed items stay

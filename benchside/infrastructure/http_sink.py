@@ -12,7 +12,7 @@ from benchside.domain.export.model.value import DeliveryReceipt
 from benchside.domain.export.model.wire import MAX_BYTES
 from benchside.domain.shared.error import ConfigurationError, InfrastructureError
 
-COLLECTOR = "https://ingest.benchside.science.works"
+COLLECTOR = "https://ingest.benchside.scienceworks.org"
 USER_AGENT = f"Benchside/{__version__}"
 
 

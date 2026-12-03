@@ -5,9 +5,18 @@ project restores from the folder or private notebook chosen during setup. The
 Science Works receiver never supplies project memory and never receives the
 private notebook wholesale.
 
+## Current domain and test boundary
+
+The next release uses `ingest.benchside.scienceworks.org`; older packages use
+`ingest.benchside.science.works`. Ben confirmed that both point to the same Worker
+and production storage. Test this change only with local receivers or stubs,
+not anonymous production submissions. See the [migration notes](collector-domain-migration.md)
+for pending drafts, explicit endpoint overrides and host network settings.
+The dated checks below describe earlier deployments and access checks.
+
 ## What the browser response means
 
-Opening `https://ingest.benchside.science.works` in a browser sends a GET request
+Opening `https://ingest.benchside.scienceworks.org` in a browser sends a GET request
 for `/`. The original Worker replies that its supported operation is
 `POST /v1/gaps`. That response is expected: the address is an HTTPS API, not a
 web page or upload form. It establishes that the original program answered that
