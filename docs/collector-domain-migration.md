@@ -1,4 +1,4 @@
-# Collector address change for the next release
+# Collector address change in 0.4.6
 
 The default collector changes to `https://ingest.benchside.scienceworks.org`.
 For `bench share send`, workflow contributions go directly to

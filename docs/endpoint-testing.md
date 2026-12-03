@@ -7,7 +7,7 @@ private notebook wholesale.
 
 ## Current domain and test boundary
 
-The next release uses `ingest.benchside.scienceworks.org`; older packages use
+Release 0.4.6 uses `ingest.benchside.scienceworks.org`; older packages use
 `ingest.benchside.science.works`. Ben confirmed that both point to the same Worker
 and production storage. Test this change only with local receivers or stubs,
 not anonymous production submissions. See the [migration notes](collector-domain-migration.md)
