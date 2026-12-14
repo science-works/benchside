@@ -294,3 +294,25 @@ def test_restore_and_status_reads_leave_local_store_byte_identical(tmp_path):
         fresh.run({"action": action})
     assert {p.relative_to(root): (p.read_bytes(), p.stat().st_mtime_ns)
             for p in root.rglob("*") if p.is_file()} == before
+
+
+def test_folder_move_keeps_unchanged_documents_even_when_the_clock_changes(tmp_path, monkeypatch):
+    import os
+    import time
+
+    root = tmp_path / "legacy"
+    monkeypatch.setenv("BENCHSIDE_HOME", str(root))
+    app = App(resolve_paths())
+    app.run({"action": "records.configure", "format": "both"})
+    setup = app.run({"action": "setup", "project_key": "pilot", "title": "Pilot"})
+    app.run({"action": "notebook.decide", **setup, "decision": "Report both recipes."})
+    copies = [Path(setup["readable_records"][key]) for key in ("odt", "markdown")]
+    for copy in copies:
+        os.utime(copy, (1, 1))
+    before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in copies]
+    real_localtime = time.localtime
+    monkeypatch.setattr(time, "localtime", lambda *args: real_localtime(1700000000))
+    result = app.run({"action": "storage.organise", "confirm_idle": True})
+    assert result["readable_projects"] == 1
+    assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in copies] == before
+    assert not list(copies[0].parent.glob("Previous reading copy *"))

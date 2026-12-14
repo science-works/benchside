@@ -8,7 +8,6 @@ import re
 import shutil
 import tempfile
 import zipfile
-from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -68,11 +67,13 @@ def odt_bytes(blocks):
     for path, media in [("/", ODT_TYPE), ("content.xml", "text/xml"), ("styles.xml", "text/xml")]:
         ET.SubElement(manifest, tag("manifest", "file-entry"), {tag("manifest", "full-path"): path, tag("manifest", "media-type"): media})
     output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("mimetype", ODT_TYPE, compress_type=zipfile.ZIP_STORED)
-        archive.writestr("content.xml", xml(root))
-        archive.writestr("styles.xml", xml(styles))
-        archive.writestr("META-INF/manifest.xml", xml(manifest))
+    # ZipInfo defaults to a fixed timestamp. A later export of the same
+    # journal must not change the document checksum just because time passed.
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr(zipfile.ZipInfo("mimetype"), ODT_TYPE, compress_type=zipfile.ZIP_STORED)
+        for name, node in (("content.xml", root), ("styles.xml", styles),
+                           ("META-INF/manifest.xml", manifest)):
+            archive.writestr(zipfile.ZipInfo(name), xml(node), compress_type=zipfile.ZIP_DEFLATED)
     return output.getvalue()
 
 
@@ -118,9 +119,13 @@ def _refresh_copy(path, data, hashes, result):
     """Keep reader edits, including pre-upgrade copies with no known digest."""
     if path.is_symlink():
         raise ValidationError("Readable records must not be symlinks")
+    digest = hashlib.sha256(data).hexdigest()
     if path.exists():
         with path.open("rb") as source:
             current = hashlib.file_digest(source, "sha256").hexdigest()
+            if current == digest:
+                hashes[path.suffix] = digest
+                return
             if hashes.get(path.suffix) != current:
                 source.seek(0)
                 with tempfile.NamedTemporaryFile(
@@ -132,7 +137,7 @@ def _refresh_copy(path, data, hashes, result):
                     os.fsync(previous.fileno())
                     result.setdefault("preserved_copies", []).append(previous.name)
     atomic_bytes(path, data)
-    hashes[path.suffix] = hashlib.sha256(data).hexdigest()
+    hashes[path.suffix] = digest
 
 
 def export_project(paths, journal, project_id):
@@ -179,10 +184,12 @@ def export_project(paths, journal, project_id):
     for directory in (root / "researcher", root / "researcher/projects", folder):
         os.chmod(directory, 0o700)
     events = list(journal.read_envelopes(project_id))
+    updated = events[-1]["data"].get("recorded_at") if events else None
+    stamp = f"Last record {updated} · " if updated else ""
     blocks = [
         (1, title),
         (0, "Private Benchside research record"),
-        (0, f"Updated {datetime.now(UTC).isoformat(timespec='seconds')} · {len(events)} saved events"),
+        (0, f"{stamp}{len(events)} saved events"),
         (0, "This is a generated reading copy of the complete saved project record. Edits here are not imported into Benchside. Ask your agent to record corrections; these files are refreshed from the private journal. Nothing is sent to Science Works by creating this copy."),
         (1, "Where things stand"),
     ]
