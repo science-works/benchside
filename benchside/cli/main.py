@@ -264,6 +264,13 @@ def build_parser() -> argparse.ArgumentParser:
     # --- journal views ---
     p = sub.add_parser("journal", help="query the project record")
     views = p.add_subparsers(dest="view", required=True, metavar="<view>")
+    v = views.add_parser("search", help="search one project's complete private history")
+    v.add_argument("query")
+    v.add_argument("--project", default=None)
+    v.add_argument("--kind", help="decision, record, question, hypothesis, critique, gap or outcome")
+    v.add_argument("--limit", type=int, default=5)
+    v.add_argument("--offset", type=int, default=0)
+    v.add_argument("--json", action="store_true")
     v = views.add_parser("export", help="refresh private ODT and Markdown reading copies")
     v.add_argument("--project", default=None)
     v = views.add_parser("show", help="summary of the whole record")

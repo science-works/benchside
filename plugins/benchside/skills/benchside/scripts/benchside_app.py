@@ -249,8 +249,10 @@ def response_summary(response, path):
     """Keep opaque native state in the file, not in the model's copy buffer."""
     summary = {**response, "response_file": str(path)}
     result = response.get("result")
+    if isinstance(result, dict):
+        private = {"snapshot", "markdown", "archive_file", "archive_files", "backup"}
+        summary["result"] = {k: v for k, v in result.items() if k not in private}
     if isinstance(result, dict) and "snapshot" in result and "markdown" in result:
-        summary["result"] = {k: v for k, v in result.items() if k not in {"snapshot", "markdown"}}
         summary["result"]["candidate"] = {
             key: result["snapshot"][key] for key in ("workspace_id", "revision", "sha256")
         }
@@ -302,7 +304,13 @@ def main(argv=None):
         except OSError as error:
             # The action may have completed; preserve its full result/receipt on
             # stdout rather than implying it failed and inviting a duplicate send.
-            displayed = {**response, "response_file_error": str(error)}
+            result = response.get("result")
+            if isinstance(result, dict) and {"backup", "archive_file", "archive_files"} & result.keys():
+                # Never dump a complete private backup into chat on disk failure.
+                displayed = {"ok": False, "error": "Private file write failed. Keep the original notebook."}
+                response = displayed
+            else:
+                displayed = {**response, "response_file_error": str(error)}
     print(json.dumps(displayed, ensure_ascii=False))
     return 0 if response["ok"] else 1
 

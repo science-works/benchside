@@ -244,6 +244,34 @@ def smoke(archive_path: Path):
         print(
             "This simulates document transport; live native tool checks are a separate release gate."
         )
+        # Verify the archive handoff using separate processes and file reads.
+        # Keep testing the original root below, as an older client would.
+        base = {k: snapshot[k] for k in ("workspace_id", "revision", "sha256")}
+        source = {"workspace_id": base["workspace_id"], "document": snapshot}
+        backup_path = root / "backup.json"
+        summary = run({"action": "native.backup", **source}, "--response-file", str(backup_path))
+        assert "backup" not in summary and summary["base"] == base
+        backup = json.loads(backup_path.read_text())["result"]["backup"]
+        plan = {"action": "native.archive", **source, "expected": base,
+                "project_id": context["project_id"]}
+        stage = root / "stage.json"
+        summary = run(plan, "--response-file", str(stage))
+        assert "archive_file" not in summary and "candidate" not in summary
+        archive_file = root / "private-archive.b64"
+        archive_file.write_text(json.loads(stage.read_text())["result"]["archive_file"])
+        migrated = run({**plan, "backup": backup, "locator": archive_file.name,
+                        "readback": archive_file.read_text()})
+        moved = {"workspace_id": base["workspace_id"], "document": migrated["markdown"]}
+        assert run({"action": "native.confirm", **moved, "expected": {
+            k: migrated["snapshot"][k] for k in base
+        }})["saved"]
+        found = run({"action": "native.run", **moved,
+                     "archive_files": {archive_file.name: archive_file.read_text()},
+                     "request": {"action": "search", "project_id": context["project_id"],
+                                 "kind": "decision", "query": "independent controls"}})
+        assert not found["changed"] and found["result"]["total"] == 1
+        assert found["result"]["matches"][0]["item"]["decision"] == "Check independent controls"
+        print("Verified backup, archive and read-only search across fresh runtime processes.")
         for adapter in (run, native):
             assert not any(adapter({"action": "metascience.status"})["choices"].values())
             adapter({"action": "metascience.consent", "choice": "analysis", "enabled": True})

@@ -105,6 +105,13 @@ artifact listing above discovers it on return; its snapshot indexes project file
 locators. Do not copy the encoded snapshot into a second index or rely on temporary
 paths for discovery.
 
+For a v7 notebook or a capacity warning, follow [private project archives](project-archives.md).
+Use only an owner-only artifact with exact version-guarded file operations. For
+a new archive, verify that `memory/history/<sha256>.b64` is unused before
+staging it. File changes advance the version of the whole artifact. Reread
+`memory/state.md` together with its guard after staging and confirm the original
+reference before proposing a root update. Never adopt a new version alone.
+
 ## Read, operate, save, confirm
 
 1. `list_files` before first modification in a new chat. Read with

@@ -28,6 +28,11 @@ class RefreshBatch:
         for key, (paths, journal) in self.pending.items():
             try:
                 self.results[key] = export_project(paths, journal, key[1])
+                if self.results[key].get("preserved_copies"):
+                    self.warning = journal.readable_records_warning = (
+                        "Benchside kept a previous reading copy alongside the refreshed record. "
+                        "Any edits in that copy remain separate from the journal."
+                    )
             except Exception as error:  # noqa: BLE001 - the authoritative save already succeeded
                 self.warning = journal.readable_records_warning = WARNING
                 logger.warning("Readable record refresh failed (%s)", type(error).__name__)

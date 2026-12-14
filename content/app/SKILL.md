@@ -64,6 +64,10 @@ manifest or creating a plugin does not prove execution. Check execution, durable
 private memory and optional sending separately, as described in onboarding.
 On return, list projects with `projects` (local) or `native.inspect` (cloud), then
 `recall` the selected `project_id`. Recall and status reads need no session.
+If inspection reports archives or capacity warnings, follow
+[private project archives](references/project-archives.md) before proceeding.
+Use only the selected project's history for ordinary recall. Never archive,
+move, summarise or discard records automatically.
 For read-only requests, do not call `setup`, `start`, `records.export` or sharing
 check-ins; do not refresh readable copies or save an unchanged cloud notebook.
 Call `setup` only when creating a project or just before the first recording
@@ -154,8 +158,10 @@ the selected role's reference:
 | Scientific review and revision priorities | [Scientific peer reviewer](references/roles/peer-review.md) |
 
 Recall normally shows the latest five decisions and records, with total counts.
-When asked about older work, use `recall` with `history:all` for the selected
-project. Do not describe an item outside the recent view as missing or lost.
+For a specific earlier topic, use read-only `search` in the selected project.
+Check replacement IDs before describing an old decision as current. Try other
+keywords or use `recall` with `history:all` for the selected project if needed.
+Do not describe an item outside the recent view as missing or lost.
 
 For an agreed role discussion, call `start` for the role. It resumes an unambiguous open sitting or starts one.
 Save meaningful checkpoints as the conversation progresses: the researcher's

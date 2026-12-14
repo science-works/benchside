@@ -5,6 +5,8 @@ import io
 import json
 import os
 import re
+import shutil
+import tempfile
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -74,17 +76,17 @@ def odt_bytes(blocks):
     return output.getvalue()
 
 
-def _fields(value, prefix=""):
+def display_fields(value, prefix=""):
     for key, item in value.items():
         if item is None:
             continue
         label = (prefix + " / " if prefix else "") + key.replace("_", " ").capitalize()
         if isinstance(item, dict):
-            yield from _fields(item, label)
+            yield from display_fields(item, label)
         elif isinstance(item, list):
             for index, child in enumerate(item, 1):
                 if isinstance(child, dict):
-                    yield from _fields(child, f"{label} {index}")
+                    yield from display_fields(child, f"{label} {index}")
                 else:
                     yield f"{label}: {child}"
         else:
@@ -110,6 +112,27 @@ def configure(paths, document_format):
         raise ValidationError("Choose document format odt, markdown or both")
     atomic_json(paths.home / "records-preferences.json", {"format": document_format})
     return {"format": document_format, "configured": True}
+
+
+def _refresh_copy(path, data, hashes, result):
+    """Keep reader edits, including pre-upgrade copies with no known digest."""
+    if path.is_symlink():
+        raise ValidationError("Readable records must not be symlinks")
+    if path.exists():
+        with path.open("rb") as source:
+            current = hashlib.file_digest(source, "sha256").hexdigest()
+            if hashes.get(path.suffix) != current:
+                source.seek(0)
+                with tempfile.NamedTemporaryFile(
+                    dir=path.parent, prefix="Previous reading copy ", suffix=path.suffix,
+                    delete=False,
+                ) as previous:
+                    shutil.copyfileobj(source, previous)
+                    previous.flush()
+                    os.fsync(previous.fileno())
+                    result.setdefault("preserved_copies", []).append(previous.name)
+    atomic_bytes(path, data)
+    hashes[path.suffix] = hashlib.sha256(data).hexdigest()
 
 
 def export_project(paths, journal, project_id):
@@ -192,19 +215,25 @@ def export_project(paths, journal, project_id):
         recorded = data.pop("recorded_at", "Date not recorded")
         kind = re.sub(r"(?<!^)(?=[A-Z])", " ", event.get("type", "Record"))
         blocks.append((2, f"{number}. {kind} — {recorded}"))
-        blocks.extend((0, text) for text in _fields(data))
+        blocks.extend((0, text) for text in display_fields(data))
     if not events:
         blocks.append((0, "Nothing recorded yet."))
     markdown = "\n\n".join(("#" * level + " " + text) if level else "\n".join("> " + line for line in str(text).splitlines()) for level, text in blocks) + "\n"
     odt = folder / "Research record.odt"
     md = folder / "Research record.md"
     result = {"format": document_format, "events": len(events), "generated_view": True}
+    digest_file = paths.home / "readable-digests.json"
+    if digest_file.is_symlink():
+        raise ValidationError("Readable record digests must not be symlinks")
+    digests = json.loads(digest_file.read_text()) if digest_file.exists() else {}
+    hashes = digests.setdefault(project_id.root, {})
     if document_format in {"odt", "both"}:
-        atomic_bytes(odt, odt_bytes(blocks))
+        _refresh_copy(odt, odt_bytes(blocks), hashes, result)
         result["odt"] = str(odt)
     if document_format in {"markdown", "both"}:
-        atomic_bytes(md, markdown.encode())
+        _refresh_copy(md, markdown.encode(), hashes, result)
         result["markdown"] = str(md)
+    atomic_json(digest_file, digests)
     # Preserve earlier copies (and any reader edits) when the preference changes.
     # Only return the files refreshed by this export.
     retained = [str(path) for key, path in (("odt", odt), ("markdown", md)) if key not in result and path.exists()]

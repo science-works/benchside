@@ -259,10 +259,15 @@ def test_reopening_unchanged_project_preserves_readable_copies(tmp_path, selecti
     assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before} == before
     assert "readable_records" not in resumed  # No claim of a fresh export.
     # An actual journal append still refreshes the generated views.
-    App(paths).run({
+    saved = App(paths).run({
         "action": "notebook.decide", "project_id": setup["project_id"],
         "session_id": resumed["session_id"], "decision": "Report both recipes.",
     })
+    preserved = [Path(p) for p in saved["preserved_copies"]]
+    assert len(preserved) == 2
+    assert {p.read_bytes() for p in preserved} == {v[0] for v in before.values()}
+    assert all(p.parent == md.parent and p.stat().st_mode & 0o077 == 0 for p in preserved)
+    assert "preserved_copies" not in app.run({"action": "records.export", "project_id": setup["project_id"]})
     assert "Report both recipes." in md.read_text()
     with zipfile.ZipFile(odt) as archive:
         assert b"Report both recipes." in archive.read("content.xml")

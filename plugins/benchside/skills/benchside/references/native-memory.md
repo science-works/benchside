@@ -23,12 +23,17 @@ state. Do not put it in a shared Space or document. If privacy cannot be verifie
 create it in the host's explicitly private location or explain the missing access.
 Readable project journals are private too; no sharing permissions are changed.
 
+If `native.inspect` lists `archives`, read [private project archives](project-archives.md)
+before requesting any project history. The guarded root and its referenced
+private files together form the notebook. Never copy just the root.
+
 The notebook holds one fenced JSON block. The runtime selects its schema label:
 v1 for basic state, v2 for replay checkpoints, v3 for workflow context,
 `benchside.native.v4` for multi-discipline profiles or the `pi-hypothesis` role,
 `benchside.native.v5` for general workflow reports and earlier sharing check-ins,
-and `benchside.native.v6` for per-observation sharing-offer memory.
-The current runtime reads all six. Update every app sharing a notebook before
+`benchside.native.v6` for per-observation sharing-offer memory and
+`benchside.native.v7` only after an explicit project archive.
+The current runtime reads all seven. Update every app sharing a notebook before
 using newer formats. Older 0.4.0 notebooks that saved these research values under
 v1-v3 remain readable and receive the appropriate label on their next save.
 An older runtime must be updated when it reports `native_update_required`; never
@@ -362,7 +367,11 @@ An unrecognised event or event field produces `native_update_required`: update
 the installed package and reread the same notebook. Never discard unknown events
 to make an older package accept it.
 
-`native.inspect` and runtime responses include capacity information. Ordinary
+`native.inspect` and runtime responses include capacity information.
+When `capacity.warnings` is nonempty, explain the affected limit and offer
+[verified backup, archiving or migration](project-archives.md). Warnings start
+at 80% of each budget. Never assume a fixed number of sessions will fit.
+Ordinary
 writes leave 16 KiB of document space and 64 KiB of decoded state for privacy
 controls. A genuine enabled-to-disabled privacy change can use that reserve;
 repeated opt-outs and unrelated profile edits cannot. In a legacy notebook already
