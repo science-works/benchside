@@ -113,13 +113,14 @@ Verify ownership, exact file readback and `native.restore`. Do not put
 `memory/state.md` in the backup artifact or register it for discovery. A copy
 inside the original artifact is also lost if that artifact is deleted.
 
-Keep the actual history in the live private artifact. For a new archive, verify that `memory/history/<sha256>.b64` is unused before
+Keep history in the live owner-only artifact with version-guarded file writes.
+For a new archive, verify that `memory/history/<sha256>.b64` is unused before
 staging it. File changes advance the version of the whole artifact. Reread
 `memory/state.md` together with its guard after staging and confirm the original
 reference before proposing a root update. Never adopt a new version alone.
-After confirming an archive save, refresh the journal as in step 5 below using
-the archive response's `project_journal.markdown` and the paired version from
-the confirmed root readback. Never use the version of a separate backup.
+After confirming an archive save, refresh the journal as in step 5 below.
+The archive response's `project_journal.markdown` is valid **only** for the
+confirmed root and its paired version. Never use the backup artifact's version.
 
 ## Read, operate, save, confirm
 
@@ -161,9 +162,12 @@ the confirmed root readback. Never use the version of a separate backup.
    returned version forward with the cached state only after your journal/index
    patch succeeds against that paired version and leaves `memory/state.md`
    unchanged. Never refresh the version alone: that would allow an old cached
-   notebook to overwrite another chat's newer state. If any patch conflicts,
-   reread the state file and its version together, reconcile, and regenerate the
-   journal before retrying. After an ambiguous patch response, reread both too.
+   notebook to overwrite another chat's newer state. If the journal patch conflicts or its
+   outcome is unclear, **discard the old journal candidate**. Read the latest
+   root and its version together, fetch the project's current archives and run
+   read-only `native.run` with `recall`. Compare the saved view to this fresh
+   `project_journal.markdown`. If needed, retry only the view patch with that
+   fresh text and paired version. Never replay a confirmed archive or save.
 
 For `changed:false`, do not publish the notebook. Prefer one `native.batch` and
 one save for justified actions in the same turn; refresh the journal once.
@@ -171,7 +175,8 @@ one save for justified actions in the same turn; refresh the journal once.
 ## Conflicts and verification
 
 A stale `base_version` produced HTTP 409 with `conflict:true` and
-“Nothing was published”. Read the latest file and rerun the original operation
+“Nothing was published”. For a journal conflict use step 5. For an uncommitted
+ordinary notebook change, read the latest file and rerun the original operation
 with the same operation ID. **Do not attach the new version to an old candidate.**
 Follow the native guide's bounded retries, generation rules and ambiguous-save
 reconciliation. A newer valid notebook must never be rolled back to satisfy a

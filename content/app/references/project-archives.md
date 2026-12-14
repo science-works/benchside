@@ -52,9 +52,8 @@ private store. Only use another location with explicit agreement.
 
 Use exact file transfers and `--response-file` in a new private working
 directory. Never paste the payload into chat. Pause other writers for a move.
-Keep a trusted reference
-separate from the backup. It consists of **only** the `workspace_id`,
-`revision` and `sha256` from the live inspection.
+Keep a trusted reference separate from the backup. It consists of **only**
+the `workspace_id`, `revision` and `sha256` from the live inspection.
 
 1. Call `native.backup` with the root and all `archive_files`. Write the
    returned `backup` object to a new private file and read it back.
@@ -101,8 +100,11 @@ tested in the runtime with synthetic files. Verify the host capabilities first.
 6. After confirming the root, refresh the selected project's readable journal
    from the verified archive response's `project_journal.markdown` using the
    normal host write guard. Use the new revision even though the scientific
-   content has not changed. Verify the saved view. On conflict reread the root
-   and history together and regenerate the current view. If the refresh fails,
+   content has not changed. Verify the saved view.
+   On a journal conflict discard the old view. Reread the current root with
+   its guard and the selected project's history. Run read-only `recall` on
+   that state and retry only the journal with the **new recall result** and
+   matching guard. Never reuse the earlier archive response. If refresh fails,
    say that the notebook is saved but the journal is out of date. Never replay
    the archive to fix a view. Preserve the backup.
 
