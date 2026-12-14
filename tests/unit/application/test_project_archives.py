@@ -359,3 +359,34 @@ def test_previous_configured_session_can_be_archived_with_a_smaller_host_limit()
         request={"action": "recall", "project_id": pid},
         archive_files={kwargs["locator"]: args["readback"]},
     )["changed"]
+
+
+def test_archive_returns_current_project_view_only_after_verified_readback():
+    book = Notebook()
+    a, other = book.setup(), book.setup("other")
+    pid = a["project_id"]
+    save(book, {"action": "notebook.decide", **other, "decision": "Unrelated decision"})
+    save(book, {"action": "notebook.decide", **a, "decision": "Early decision"})
+    files = {}
+    for decision in ("Early decision", "Later decision"):
+        if files:
+            save(book, {"action": "notebook.decide", **a, "decision": decision}, files)
+        args = prepare(book, pid, files)
+        staged = call(book, "archive", project_id=pid, expected=args["expected"])
+        assert "project_journal" not in staged
+        candidate = call(book, "archive", **args)
+        view = candidate["project_journal"]
+        assert view["project_id"] == pid
+        assert "Early decision" in view["markdown"] and decision in view["markdown"]
+        assert "Unrelated decision" not in view["markdown"]
+        assert f"Snapshot revision: {candidate['snapshot']['revision']}." in view["markdown"]
+        # Preparing a journal alone must not commit or confirm a new root.
+        assert not candidate["saved"]
+        with pytest.raises(BenchsideError, match="not confirmed"):
+            book.confirm(candidate)
+        book.document = candidate["markdown"]
+        assert book.confirm(candidate)["saved"]
+        files[args["locator"]] = args["readback"]
+        reread = call(book, "run", archive_files=files,
+                      request={"action": "recall", "project_id": pid})
+        assert not reread["changed"] and reread["project_journal"] == view

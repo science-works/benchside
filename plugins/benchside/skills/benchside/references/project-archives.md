@@ -37,9 +37,22 @@ the same supported `document_limit_bytes` as for ordinary saves.
 
 ## Private backup and recovery
 
-Obtain agreement on the private location first. Use exact local file transfers
-and `--response-file` in a new private working directory. Never paste the
-payload into chat. Pause other writers for a move. Keep a trusted reference
+Before backing up, **offer a separate private location** that supports exact
+file transfer and verified readback. If the researcher hasn't specified where,
+ask once and wait, for example:
+
+> Where should I keep your Benchside backup? A separate private file can survive
+> deletion of this notebook. A backup inside it would be lost too.
+
+Name only verified options. If none is independent, explain the risk and ask
+whether to keep a copy alongside the notebook or stop. Never silently choose
+the same container, a new service, or a shared destination. A backup is a
+recovery file, not an active notebook. Keep the live archives in their original
+private store. Only use another location with explicit agreement.
+
+Use exact file transfers and `--response-file` in a new private working
+directory. Never paste the payload into chat. Pause other writers for a move.
+Keep a trusted reference
 separate from the backup. It consists of **only** the `workspace_id`,
 `revision` and `sha256` from the live inspection.
 
@@ -85,8 +98,13 @@ tested in the runtime with synthetic files. Verify the host capabilities first.
 5. Reread the newly saved root and call `native.confirm` against the candidate
    reference. Fetch the indexed files afresh and check an older decision or
    record with `search`. Report success only after confirmation and readback.
-   Preserve the backup. Future appends use the active journal until the
-   researcher chooses to archive again.
+6. After confirming the root, refresh the selected project's readable journal
+   from the verified archive response's `project_journal.markdown` using the
+   normal host write guard. Use the new revision even though the scientific
+   content has not changed. Verify the saved view. On conflict reread the root
+   and history together and regenerate the current view. If the refresh fails,
+   say that the notebook is saved but the journal is out of date. Never replay
+   the archive to fix a view. Preserve the backup.
 
 ## Move to a durable local folder
 

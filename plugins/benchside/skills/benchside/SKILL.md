@@ -67,7 +67,9 @@ On return, list projects with `projects` (local) or `native.inspect` (cloud), th
 If inspection reports archives or capacity warnings, follow
 [private project archives](references/project-archives.md) before proceeding.
 Use only the selected project's history for ordinary recall. Never archive,
-move, summarise or discard records automatically.
+move, summarise or discard records automatically. Offer a separate private
+backup location and wait for a choice if none was given. Refresh the readable
+journal after the archived notebook has been saved and verified.
 For read-only requests, do not call `setup`, `start`, `records.export` or sharing
 check-ins; do not refresh readable copies or save an unchanged cloud notebook.
 Call `setup` only when creating a project or just before the first recording

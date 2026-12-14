@@ -106,11 +106,20 @@ locators. Do not copy the encoded snapshot into a second index or rely on tempor
 paths for discovery.
 
 For a v7 notebook or a capacity warning, follow [private project archives](project-archives.md).
-Use only an owner-only artifact with exact version-guarded file operations. For
-a new archive, verify that `memory/history/<sha256>.b64` is unused before
+For backups, offer a **separate private file artifact** when available. Ask
+where to save it before writing. Only after agreement, create an owner-only
+backup artifact with a distinct title and a backup file, e.g. `backup.json`.
+Verify ownership, exact file readback and `native.restore`. Do not put
+`memory/state.md` in the backup artifact or register it for discovery. A copy
+inside the original artifact is also lost if that artifact is deleted.
+
+Keep the actual history in the live private artifact. For a new archive, verify that `memory/history/<sha256>.b64` is unused before
 staging it. File changes advance the version of the whole artifact. Reread
 `memory/state.md` together with its guard after staging and confirm the original
 reference before proposing a root update. Never adopt a new version alone.
+After confirming an archive save, refresh the journal as in step 5 below using
+the archive response's `project_journal.markdown` and the paired version from
+the confirmed root readback. Never use the version of a separate backup.
 
 ## Read, operate, save, confirm
 

@@ -61,6 +61,10 @@ def smoke(archive_path: Path):
             return response["result"]
 
         manifest = json.loads((entry.parent.parent / "runtime/manifest.json").read_text())
+        for path in root.rglob("plugin.json"):
+            assert json.loads(path.read_text())["version"] == manifest["version"], (
+                f"{path.relative_to(root)} disagrees with the bundled Benchside runtime"
+            )
         assert run({"action": "version"}) == {"version": manifest["version"]}
         assert run({"action": "version"}) == {"version": manifest["version"]}
         assert not (root / "default-data").exists()
@@ -261,6 +265,10 @@ def smoke(archive_path: Path):
         archive_file.write_text(json.loads(stage.read_text())["result"]["archive_file"])
         migrated = run({**plan, "backup": backup, "locator": archive_file.name,
                         "readback": archive_file.read_text()})
+        view = migrated["project_journal"]
+        assert view["project_id"] == context["project_id"]
+        assert f"Snapshot revision: {migrated['snapshot']['revision']}." in view["markdown"]
+        assert "Check independent controls" in view["markdown"]
         moved = {"workspace_id": base["workspace_id"], "document": migrated["markdown"]}
         assert run({"action": "native.confirm", **moved, "expected": {
             k: migrated["snapshot"][k] for k in base

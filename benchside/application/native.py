@@ -967,7 +967,25 @@ def run_native(request):
         _fail("Read and provide the complete saved native document before continuing")
     snapshot, body = unpack(request["document"], expected)
     if action == "native.archive":
-        return archives.archive(request, snapshot, body, limit)
+        result = archives.archive(request, snapshot, body, limit)
+        if result["changed"]:
+            # Only the verified second step has a candidate revision. Render the
+            # selected project from its full chain, including the new readback.
+            project = request["project_id"]
+            documents = {**request["backup"]["archive_files"], request["locator"]: request["readback"]}
+            files = archives.history(body, expected, documents, [project])
+            config = f"app-projects/{project}.json"
+            files[config] = body["files"][config]
+            with tempfile.TemporaryDirectory(prefix="benchside-view-") as temporary:
+                home = Path(temporary)
+                _restore(files, home)
+                result["project_journal"] = journal_view(
+                    App(Paths(home=home, repo_root=home)),
+                    project,
+                    body["projects"],
+                    result["snapshot"]["revision"],
+                )
+        return result
     if action == "native.backup":
         return archives.backup(snapshot, body, request.get("archive_files", {}))
     if action == "native.confirm":
