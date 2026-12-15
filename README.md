@@ -53,6 +53,8 @@ You choose during setup. **Science Works does not receive your notebook.** Your 
 - **In your AI app:** use a private Claude file artifact or ChatGPT Page after Benchside verifies saving and reopening. Existing Claude Docs stay intact; see [Claude memory](content/app/references/claude-file-memory.md) if your account cannot restore one.
 - **In a connected service:** use a document store such as Google Docs if your agent has a connector that can safely update it. Benchside checks this before relying on it.
 
+Ask Benchside to find an earlier decision or the evidence behind it. If your cloud notebook starts to fill up, Benchside can help you [back up or move your records](docs/readable-records.md#cloud-notebooks).
+
 To continue in another app, point it at the same folder or notebook. Both apps need access; their accounts don’t sync automatically. Saving locally doesn’t change how your AI provider processes the chat. [More about your records →](docs/readable-records.md)
 
 ## Share workarounds and support metascience

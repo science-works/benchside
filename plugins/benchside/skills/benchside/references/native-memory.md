@@ -23,12 +23,17 @@ state. Do not put it in a shared Space or document. If privacy cannot be verifie
 create it in the host's explicitly private location or explain the missing access.
 Readable project journals are private too; no sharing permissions are changed.
 
+If `native.inspect` lists `archives`, read [private project archives](project-archives.md)
+before requesting any project history. The guarded root and its referenced
+private files together form the notebook. Never copy just the root.
+
 The notebook holds one fenced JSON block. The runtime selects its schema label:
 v1 for basic state, v2 for replay checkpoints, v3 for workflow context,
 `benchside.native.v4` for multi-discipline profiles or the `pi-hypothesis` role,
 `benchside.native.v5` for general workflow reports and earlier sharing check-ins,
-and `benchside.native.v6` for per-observation sharing-offer memory.
-The current runtime reads all six. Update every app sharing a notebook before
+`benchside.native.v6` for per-observation sharing-offer memory and
+`benchside.native.v7` only after an explicit project archive.
+The current runtime reads all seven. Update every app sharing a notebook before
 using newer formats. Older 0.4.0 notebooks that saved these research values under
 v1-v3 remain readable and receive the appropriate label on their next save.
 An older runtime must be updated when it reports `native_update_required`; never
@@ -326,7 +331,8 @@ rejected while retained; an expired ID fails closed instead of repeating it.
    workspace ID, revision and digest. Only `saved:true` confirms the save.
 5. After confirmation, update the selected readable project journal with
    `project_journal.markdown`, preserving unrelated user notes. For a separate
-   journal document, use its own current guard. For a Claude file artifact,
+   journal document, follow the [revision check](#separate-journal-revision-check)
+   before writing. For a Claude file artifact,
    all files share one version: use the guard paired with confirmed notebook
    bytes, following [the file-artifact protocol](claude-file-memory.md), never
    a newer metadata-only version. Keep the generated view in a dedicated section. If this view
@@ -343,9 +349,27 @@ If `changed:false`, no notebook write is needed. `native.run` uses a fresh
 temporary directory every time and deletes it afterwards. Native cloud requests
 never depend on `BENCHSIDE_HOME` or the lifetime of an execution sandbox.
 
+### Separate journal revision check
+
+For a ChatGPT Page or Google Doc, read the selected project's generated
+section and its write guard together. Compare the header's **Snapshot revision**
+as an integer with the candidate's notebook revision. Ignore quoted text.
+
+- Never replace a higher revision. If the same revision already matches, stop.
+- Only initialise an empty, dedicated section. If an existing view has a
+  missing or ambiguous revision or the project identity is uncertain, stop
+  and ask before repairing it. Preserve all unrelated notes.
+- If the view differs, check the current notebook again. If the notebook
+  advanced or the view conflicts, discard the candidate. Reread the latest
+  root and project archives, run read-only `recall` and repeat the comparison.
+  Never take a fresh guard and attach it to an old view.
+- Use the exact journal guard from the comparison. Verify the written section.
+  If the update still conflicts, leave the confirmed notebook intact and
+  report that its view needs refreshing. Never replay a confirmed save.
+
 ## Conflicts, unavailable storage and submissions
 
-If an edit conflicts, **do not replace without a guard**. Read the latest saved
+If a notebook edit conflicts, **do not replace without a guard**. Read the latest saved
 notebook and rerun the same action with the same operation ID. If it was already
 committed and its receipt remains, the runtime recognises it. Otherwise, if its
 generation is still active, it validates against the updated research/consent
@@ -362,7 +386,11 @@ An unrecognised event or event field produces `native_update_required`: update
 the installed package and reread the same notebook. Never discard unknown events
 to make an older package accept it.
 
-`native.inspect` and runtime responses include capacity information. Ordinary
+`native.inspect` and runtime responses include capacity information.
+When `capacity.warnings` is nonempty, explain the affected limit and offer
+[verified backup, archiving or migration](project-archives.md). Warnings start
+at 80% of each budget. Never assume a fixed number of sessions will fit.
+Ordinary
 writes leave 16 KiB of document space and 64 KiB of decoded state for privacy
 controls. A genuine enabled-to-disabled privacy change can use that reserve;
 repeated opt-outs and unrelated profile edits cannot. In a legacy notebook already

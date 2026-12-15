@@ -32,6 +32,10 @@ def run(request):
         from benchside.application.native import run_native
 
         return run_native(request)
+    if request["action"] == "storage.import":
+        from benchside.application.archives import import_local
+
+        return import_local(request)
     if request["action"] == "storage.configure":
         return configure_local_storage(request["directory"])
     if request["action"] == "storage.location":

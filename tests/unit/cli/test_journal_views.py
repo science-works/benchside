@@ -124,3 +124,11 @@ def test_recall_all_exposes_older_decisions_without_rewriting_journal(env):
     assert len(json.loads(full)["recent_decisions"]) == 7
     _, after, _ = env("journal", "events", "--json")
     assert before == after
+
+
+def test_search_readable_and_json(env):
+    code, out, err = env("journal", "search", "KNOWN-answer", "--kind", "decision", "--json")
+    assert code == 0
+    assert json.loads(out)["matches"][0]["item"]["decision"] == "run known-answer test"
+    code, out, err = env("journal", "search", "known-answer")
+    assert code == 0 and "Decision: run known-answer test" in err

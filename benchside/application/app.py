@@ -31,6 +31,7 @@ from benchside.infrastructure.journal.store import JsonlJournal
 from benchside.infrastructure.session_context import recording_context
 
 READ_ACTIONS = {
+    "search",
     "recall",
     "records.export",
     "records.preferences",
@@ -101,6 +102,10 @@ class App:
                         result["readable_records"] = exported
                 if isinstance(result, dict) and readable.warning:
                     result["readable_records_warning"] = readable.warning
+                    preserved = [path for export in readable.results.values()
+                                 for path in export.get("preserved_copies", [])]
+                    if preserved:
+                        result["preserved_copies"] = preserved
                 return result
         except BenchsideError as error:
             self._failure(action, error)
@@ -344,6 +349,12 @@ class App:
             from benchside.infrastructure.readable_records import export_project
 
             return export_project(self.paths, self.journal, project_id.root)
+        if action == "search":
+            from benchside.application.search import search
+
+            return search(self.journal, project_id, query=request.get("query"),
+                          kind=request.get("kind"), limit=request.get("limit", 5),
+                          offset=request.get("offset", 0))
         if action == "recall":
             return recalled()
         session = request.get("session_id")

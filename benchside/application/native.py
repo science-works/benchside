@@ -17,6 +17,7 @@ import uuid
 import zlib
 from pathlib import Path
 
+from benchside.application import archives
 from benchside.application.app import READ_ACTIONS, App
 from benchside.application.sharing import ParticipationChoice, SharingFlow, SubmissionDraft
 from benchside.config import Paths
@@ -33,7 +34,9 @@ CONTEXT_SCHEMA = "benchside.native.v3"
 RESEARCH_SCHEMA = "benchside.native.v4"
 WORKFLOW_SCHEMA = "benchside.native.v5"
 OFFER_SCHEMA = "benchside.native.v6"
-SCHEMA_ORDER = (SCHEMA, CHECKPOINT_SCHEMA, CONTEXT_SCHEMA, RESEARCH_SCHEMA, WORKFLOW_SCHEMA, OFFER_SCHEMA)
+ARCHIVE_SCHEMA = "benchside.native.v7"
+SCHEMA_ORDER = (SCHEMA, CHECKPOINT_SCHEMA, CONTEXT_SCHEMA, RESEARCH_SCHEMA, WORKFLOW_SCHEMA,
+                OFFER_SCHEMA, ARCHIVE_SCHEMA)
 MAX_DOCUMENT_BYTES = 190_000  # Fits one native Pages edit with room for transport metadata.
 MAX_METASCIENCE_DOCUMENT_BYTES = 48 * 1024
 MAX_STATE_BYTES = 8 * 1024 * 1024
@@ -195,7 +198,7 @@ def _validate_body(body):
     if (
         not isinstance(body, dict)
         or not {"files", "projects", "operations"} <= set(body)
-        or set(body) - {"files", "projects", "operations", "replay"}
+        or set(body) - {"files", "projects", "operations", "replay", "archives"}
     ):
         _fail("Invalid native memory contents")
     if "replay" in body and (
@@ -218,6 +221,7 @@ def _validate_body(body):
         key = f"{config['host']}:{project['document_id']}"
         if identifier != "p-" + hashlib.sha256(key.encode()).hexdigest()[:32]:
             _fail("Native project document does not match its stable identity")
+    archives.validate_index(body)
     for identifier, operation in body["operations"].items():
         if not isinstance(operation, dict) or _operation_generation(identifier) > _generation(body):
             _fail("Invalid native operation identity")
@@ -313,12 +317,14 @@ def _has_item_offers(value):
     )
 
 
-def _minimum_schema(body):
+def _minimum_schema(body, *, allow_legacy_research=False):
+    if "archives" in body:
+        return ARCHIVE_SCHEMA
     if _has_item_offers(body):
         return OFFER_SCHEMA
     if _has_workflow_features(body):
         return WORKFLOW_SCHEMA
-    if _has_extended_research(body):
+    if not allow_legacy_research and _has_extended_research(body):
         return RESEARCH_SCHEMA
     if _has_gap_context(body):
         return CONTEXT_SCHEMA
@@ -392,9 +398,7 @@ def unpack(document, expected_workspace_id=None):
         _validate_body(body)
         # 0.4.0 already saved extended research values under v1-v3. Validate
         # them with current models and upgrade on pack; never strand those stores.
-        required = OFFER_SCHEMA if _has_item_offers(body) else WORKFLOW_SCHEMA if _has_workflow_features(body) else CONTEXT_SCHEMA if _has_gap_context(body) else (
-            CHECKPOINT_SCHEMA if "replay" in body else SCHEMA
-        )
+        required = _minimum_schema(body, allow_legacy_research=True)
         if SCHEMA_ORDER.index(snapshot["schema"]) < SCHEMA_ORDER.index(required):
             _fail("Native memory features require a newer snapshot schema")
         return snapshot, body
@@ -479,7 +483,20 @@ def _checkpoint_sampling_format(body, original_body):
 def _capacity(body, snapshot, limit=MAX_DOCUMENT_BYTES):
     state_bytes = len(_json(body).encode("utf-8"))
     document_bytes = len(_json(snapshot).encode("utf-8"))
+    optional = _metascience_size(body)
+    archived = sum(part["bytes"] for parts in body.get("archives", {}).values() for part in parts)
+    warnings = []
+    if (document_bytes * 5 >= (limit - DOCUMENT_CONTROL_RESERVE) * 4
+            or state_bytes * 5 >= (MAX_STATE_BYTES - STATE_CONTROL_RESERVE) * 4):
+        warnings.append("notebook")
+    if optional * 5 >= MAX_METASCIENCE_DOCUMENT_BYTES * 4:
+        warnings.append("optional_history")
+    if archived * 5 >= archives.MAX_ARCHIVED_BYTES * 4:
+        warnings.append("archives")
     return {
+        "warnings": warnings,
+        "archived_state_bytes": archived,
+        "archive_limit_bytes": archives.MAX_ARCHIVED_BYTES,
         "state_bytes": state_bytes,
         "document_bytes": document_bytes,
         "document_limit_bytes": limit,
@@ -490,7 +507,7 @@ def _capacity(body, snapshot, limit=MAX_DOCUMENT_BYTES):
             0, limit - DOCUMENT_CONTROL_RESERVE - document_bytes
         ),
         "control_reserve_document_bytes": DOCUMENT_CONTROL_RESERVE,
-        "optional_history_document_bytes": _metascience_size(body),
+        "optional_history_document_bytes": optional,
         "optional_history_limit_bytes": MAX_METASCIENCE_DOCUMENT_BYTES,
     }
 
@@ -793,6 +810,7 @@ def journal_view(app, project_id, projects, revision, history="recent"):
 
 
 BATCH_ACTIONS = {
+    "search",
     "notebook.decide", "notebook.record", "notebook.question", "notebook.answer", "notebook.gap",
     "setup",
     "roles",
@@ -936,7 +954,10 @@ def run_native(request):
             "operation_generation": 0,
             "saved": False,
         }
-    if action not in {"native.inspect", "native.run", "native.batch", "native.confirm"}:
+    if action == "native.restore":
+        return archives.restore(request)
+    if action not in {"native.inspect", "native.run", "native.batch", "native.confirm",
+                      "native.backup", "native.archive"}:
         _fail("Unknown native memory action")
     limit = _document_limit(request)
     expected = request.get("workspace_id")
@@ -945,6 +966,28 @@ def run_native(request):
     if request.get("document") is None:
         _fail("Read and provide the complete saved native document before continuing")
     snapshot, body = unpack(request["document"], expected)
+    if action == "native.archive":
+        result = archives.archive(request, snapshot, body, limit)
+        if result["changed"]:
+            # Only the verified second step has a candidate revision. Render the
+            # selected project from its full chain, including the new readback.
+            project = request["project_id"]
+            documents = {**request["backup"]["archive_files"], request["locator"]: request["readback"]}
+            files = archives.history(body, expected, documents, [project])
+            config = f"app-projects/{project}.json"
+            files[config] = body["files"][config]
+            with tempfile.TemporaryDirectory(prefix="benchside-view-") as temporary:
+                home = Path(temporary)
+                _restore(files, home)
+                result["project_journal"] = journal_view(
+                    App(Paths(home=home, repo_root=home)),
+                    project,
+                    body["projects"],
+                    result["snapshot"]["revision"],
+                )
+        return result
+    if action == "native.backup":
+        return archives.backup(snapshot, body, request.get("archive_files", {}))
     if action == "native.confirm":
         if reference(snapshot) != request.get("expected"):
             raise ValidationError(
@@ -956,6 +999,7 @@ def run_native(request):
         return {
             **reference(snapshot),
             "projects": body["projects"],
+            "archives": body.get("archives", {}),
             "capacity": _capacity(body, snapshot, limit),
             "operation_generation": _generation(body),
         }
@@ -989,7 +1033,9 @@ def run_native(request):
     original_body = copy.deepcopy(body)
     with tempfile.TemporaryDirectory(prefix="benchside-native-") as temporary:
         home = Path(temporary)
-        _restore(body["files"], home)
+        prefixes, hidden = archives.mount(body, expected, request, command)
+        active = {name: text for name, text in body["files"].items() if name not in hidden}
+        _restore(archives.join(active, prefixes), home)
         app = App(Paths(home=home, repo_root=home))
         outcome = {"ok": True}
         withdrawal = False
@@ -1043,7 +1089,7 @@ def run_native(request):
                     # escape a failed private transaction.
                     body = original_body
         if not batch or outcome["ok"]:
-            body["files"] = _capture(home)
+            body["files"] = archives.detach(_capture(home), prefixes, hidden)
         _checkpoint_sampling_format(body, original_body)
         # Compression bytes can differ across runtimes without a state change.
         # Preserve the original envelope for reads, replays and rolled-back
@@ -1109,6 +1155,7 @@ def run_native(request):
                 command.get("history", "recent") if command["action"] == "recall" else "recent",
             )
             if not candidate_failed and project_id in body["projects"]
+            and (changed or not any(item.get("action") == "search" for item in _commands(command)))
             else None
         )
     return {

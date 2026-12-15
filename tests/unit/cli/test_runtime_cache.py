@@ -218,3 +218,13 @@ def test_ready_symlink_is_rejected(packaged_runtime):
         entry.bootstrap()
     assert target.read_text() == "{}"
     assert not calls
+
+
+def test_response_file_summary_retains_only_reading_copy_paths(packaged_runtime, tmp_path):
+    entry, *_ = packaged_runtime
+    export = {"generated_view": True, "markdown": "/private/test.md", "odt": "/private/test.odt"}
+    path = tmp_path / "out.json"
+    assert entry.response_summary({"result": export}, path)["result"] == export
+    secret = {"snapshot": {"workspace_id": "test", "sha256": "digest", "revision": 1},
+              "markdown": "opaque", "archive_files": {"file": "opaque"}, "backup": "opaque"}
+    assert "opaque" not in json.dumps(entry.response_summary({"result": secret}, path))

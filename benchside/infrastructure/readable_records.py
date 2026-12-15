@@ -5,8 +5,9 @@ import io
 import json
 import os
 import re
+import shutil
+import tempfile
 import zipfile
-from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -66,25 +67,27 @@ def odt_bytes(blocks):
     for path, media in [("/", ODT_TYPE), ("content.xml", "text/xml"), ("styles.xml", "text/xml")]:
         ET.SubElement(manifest, tag("manifest", "file-entry"), {tag("manifest", "full-path"): path, tag("manifest", "media-type"): media})
     output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("mimetype", ODT_TYPE, compress_type=zipfile.ZIP_STORED)
-        archive.writestr("content.xml", xml(root))
-        archive.writestr("styles.xml", xml(styles))
-        archive.writestr("META-INF/manifest.xml", xml(manifest))
+    # ZipInfo defaults to a fixed timestamp. A later export of the same
+    # journal must not change the document checksum just because time passed.
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr(zipfile.ZipInfo("mimetype"), ODT_TYPE, compress_type=zipfile.ZIP_STORED)
+        for name, node in (("content.xml", root), ("styles.xml", styles),
+                           ("META-INF/manifest.xml", manifest)):
+            archive.writestr(zipfile.ZipInfo(name), xml(node), compress_type=zipfile.ZIP_DEFLATED)
     return output.getvalue()
 
 
-def _fields(value, prefix=""):
+def display_fields(value, prefix=""):
     for key, item in value.items():
         if item is None:
             continue
         label = (prefix + " / " if prefix else "") + key.replace("_", " ").capitalize()
         if isinstance(item, dict):
-            yield from _fields(item, label)
+            yield from display_fields(item, label)
         elif isinstance(item, list):
             for index, child in enumerate(item, 1):
                 if isinstance(child, dict):
-                    yield from _fields(child, f"{label} {index}")
+                    yield from display_fields(child, f"{label} {index}")
                 else:
                     yield f"{label}: {child}"
         else:
@@ -110,6 +113,31 @@ def configure(paths, document_format):
         raise ValidationError("Choose document format odt, markdown or both")
     atomic_json(paths.home / "records-preferences.json", {"format": document_format})
     return {"format": document_format, "configured": True}
+
+
+def _refresh_copy(path, data, hashes, result):
+    """Keep reader edits, including pre-upgrade copies with no known digest."""
+    if path.is_symlink():
+        raise ValidationError("Readable records must not be symlinks")
+    digest = hashlib.sha256(data).hexdigest()
+    if path.exists():
+        with path.open("rb") as source:
+            current = hashlib.file_digest(source, "sha256").hexdigest()
+            if current == digest:
+                hashes[path.suffix] = digest
+                return
+            if hashes.get(path.suffix) != current:
+                source.seek(0)
+                with tempfile.NamedTemporaryFile(
+                    dir=path.parent, prefix="Previous reading copy ", suffix=path.suffix,
+                    delete=False,
+                ) as previous:
+                    shutil.copyfileobj(source, previous)
+                    previous.flush()
+                    os.fsync(previous.fileno())
+                    result.setdefault("preserved_copies", []).append(previous.name)
+    atomic_bytes(path, data)
+    hashes[path.suffix] = digest
 
 
 def export_project(paths, journal, project_id):
@@ -156,10 +184,12 @@ def export_project(paths, journal, project_id):
     for directory in (root / "researcher", root / "researcher/projects", folder):
         os.chmod(directory, 0o700)
     events = list(journal.read_envelopes(project_id))
+    updated = events[-1]["data"].get("recorded_at") if events else None
+    stamp = f"Last record {updated} · " if updated else ""
     blocks = [
         (1, title),
         (0, "Private Benchside research record"),
-        (0, f"Updated {datetime.now(UTC).isoformat(timespec='seconds')} · {len(events)} saved events"),
+        (0, f"{stamp}{len(events)} saved events"),
         (0, "This is a generated reading copy of the complete saved project record. Edits here are not imported into Benchside. Ask your agent to record corrections; these files are refreshed from the private journal. Nothing is sent to Science Works by creating this copy."),
         (1, "Where things stand"),
     ]
@@ -192,19 +222,34 @@ def export_project(paths, journal, project_id):
         recorded = data.pop("recorded_at", "Date not recorded")
         kind = re.sub(r"(?<!^)(?=[A-Z])", " ", event.get("type", "Record"))
         blocks.append((2, f"{number}. {kind} — {recorded}"))
-        blocks.extend((0, text) for text in _fields(data))
+        blocks.extend((0, text) for text in display_fields(data))
     if not events:
         blocks.append((0, "Nothing recorded yet."))
     markdown = "\n\n".join(("#" * level + " " + text) if level else "\n".join("> " + line for line in str(text).splitlines()) for level, text in blocks) + "\n"
     odt = folder / "Research record.odt"
     md = folder / "Research record.md"
     result = {"format": document_format, "events": len(events), "generated_view": True}
+    digest_file = paths.home / "readable-digests.json"
+    if digest_file.is_symlink():
+        raise ValidationError("Readable record digests must not be symlinks")
+    try:
+        digests = json.loads(digest_file.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):
+        # This file is only a cache. With no trusted hash, _refresh_copy
+        # preserves a differing document before replacing it.
+        digests = {}
+    if not isinstance(digests, dict):
+        digests = {}
+    if not isinstance(digests.get(project_id.root), dict):
+        digests[project_id.root] = {}
+    hashes = digests[project_id.root]
     if document_format in {"odt", "both"}:
-        atomic_bytes(odt, odt_bytes(blocks))
+        _refresh_copy(odt, odt_bytes(blocks), hashes, result)
         result["odt"] = str(odt)
     if document_format in {"markdown", "both"}:
-        atomic_bytes(md, markdown.encode())
+        _refresh_copy(md, markdown.encode(), hashes, result)
         result["markdown"] = str(md)
+    atomic_json(digest_file, digests)
     # Preserve earlier copies (and any reader edits) when the preference changes.
     # Only return the files refreshed by this export.
     retained = [str(path) for key, path in (("odt", odt), ("markdown", md)) if key not in result and path.exists()]

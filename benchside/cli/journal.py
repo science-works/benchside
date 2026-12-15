@@ -27,6 +27,24 @@ def cmd_journal(args) -> int:
     project_id = runtime.resolve_project(getattr(args, "project", None))
     container = create_container()
     with container, container(scope=Scope.UOW) as uow:
+        if args.view == "search":
+            from benchside.application.search import search
+            from benchside.infrastructure.readable_records import display_fields
+
+            result = search(uow.get(Journal), project_id, query=args.query, kind=args.kind,
+                            limit=args.limit, offset=args.offset)
+            if args.json:
+                print(json.dumps(result, ensure_ascii=False))
+            else:
+                ui.info(f"{result['total']} matching entries")
+                for hit in result["matches"]:
+                    ui.section(hit["kind"], meta=hit["id"])
+                    ui.block("\n".join(display_fields(hit["item"])))
+                    if hit.get("superseded_by"):
+                        ui.warn("Replaced by " + ", ".join(hit["superseded_by"]))
+                if result["next_offset"] is not None:
+                    ui.detail(f"Continue with --offset {result['next_offset']}")
+            return 0
         project = uow.get(ProjectRepository).get(project_id)
         if project is None and args.view != "events":
             ui.info(f"project '{project_id.root}': no recorded history yet")
@@ -39,6 +57,8 @@ def cmd_journal(args) -> int:
                 for document_format in ("odt", "markdown"):
                     if document_format in result:
                         ui.success(result[document_format])
+                for path in result.get("preserved_copies", []):
+                    ui.warn(f"Kept the previous reading copy at {path}")
                 for path in result.get("previous_copies_not_refreshed", []):
                     ui.warn(f"Previous copy not refreshed: {path}")
             case "show":

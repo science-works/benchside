@@ -259,10 +259,15 @@ def test_reopening_unchanged_project_preserves_readable_copies(tmp_path, selecti
     assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before} == before
     assert "readable_records" not in resumed  # No claim of a fresh export.
     # An actual journal append still refreshes the generated views.
-    App(paths).run({
+    saved = App(paths).run({
         "action": "notebook.decide", "project_id": setup["project_id"],
         "session_id": resumed["session_id"], "decision": "Report both recipes.",
     })
+    preserved = [Path(p) for p in saved["preserved_copies"]]
+    assert len(preserved) == 2
+    assert {p.read_bytes() for p in preserved} == {v[0] for v in before.values()}
+    assert all(p.parent == md.parent and p.stat().st_mode & 0o077 == 0 for p in preserved)
+    assert "preserved_copies" not in app.run({"action": "records.export", "project_id": setup["project_id"]})
     assert "Report both recipes." in md.read_text()
     with zipfile.ZipFile(odt) as archive:
         assert b"Report both recipes." in archive.read("content.xml")
@@ -289,3 +294,44 @@ def test_restore_and_status_reads_leave_local_store_byte_identical(tmp_path):
         fresh.run({"action": action})
     assert {p.relative_to(root): (p.read_bytes(), p.stat().st_mtime_ns)
             for p in root.rglob("*") if p.is_file()} == before
+
+
+def test_folder_move_keeps_unchanged_documents_even_when_the_clock_changes(tmp_path, monkeypatch):
+    import os
+    import time
+
+    root = tmp_path / "legacy"
+    monkeypatch.setenv("BENCHSIDE_HOME", str(root))
+    app = App(resolve_paths())
+    app.run({"action": "records.configure", "format": "both"})
+    setup = app.run({"action": "setup", "project_key": "pilot", "title": "Pilot"})
+    app.run({"action": "notebook.decide", **setup, "decision": "Report both recipes."})
+    copies = [Path(setup["readable_records"][key]) for key in ("odt", "markdown")]
+    for copy in copies:
+        os.utime(copy, (1, 1))
+    before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in copies]
+    real_localtime = time.localtime
+    monkeypatch.setattr(time, "localtime", lambda *args: real_localtime(1700000000))
+    result = app.run({"action": "storage.organise", "confirm_idle": True})
+    assert result["readable_projects"] == 1
+    assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in copies] == before
+    assert not list(copies[0].parent.glob("Previous reading copy *"))
+
+
+@pytest.mark.parametrize("broken", [b"{", b"\xff", b"[]", b'{"PROJECT": "bad"}'])
+def test_damaged_digest_cache_preserves_annotations_and_refreshes_safely(tmp_path, broken):
+    root = tmp_path / "store"
+    app = App(Paths(home=root, store_root=root, repo_root=tmp_path))
+    app.run({"action": "records.configure", "format": "both"})
+    pid = app.run({"action": "setup", "project_key": "pilot"})["project_id"]
+    request = {"action": "records.export", "project_id": pid}
+    files = app.run(request)
+    path = Path(files["markdown"])
+    path.write_text("My notes")
+    cache = root / "readable-digests.json"
+    cache.write_bytes(broken.replace(b"PROJECT", pid.encode()))
+    preserved = app.run(request)["preserved_copies"]
+    assert len(preserved) == 1 and Path(preserved[0]).read_text() == "My notes"
+    assert "Private Benchside" in path.read_text()
+    assert set(json.loads(cache.read_text())[pid]) == {".md", ".odt"}
+    assert "preserved_copies" not in app.run(request)

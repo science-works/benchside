@@ -36,7 +36,9 @@ If a copy cannot be updated, the scientific save still succeeds and Benchside
 reports the stale copy. Retry the export, not the scientific recording action.
 
 The journal is the source of truth. Editing a generated document does not update
-Benchside and those edits may be replaced next time. Ask Benchside to record a
+Benchside. When Benchside detects edits, it keeps a private “Previous reading copy”
+beside the refreshed document. The first refresh after an upgrade may also
+keep a copy because older versions did not record its checksum. Ask Benchside to record a
 correction so it remains in the history. Other files you place in a readable
 project folder are not overwritten. Changing a project's title through setup
 renames that folder while retaining the same project identity.
@@ -62,6 +64,13 @@ Migration verifies a copy before switching paths. Originals remain in
 files in the chosen root are left alone. If migration reports an error, preserve
 both folders and use the error to recover; never start over with an empty store.
 
+## Finding an older decision
+
+Ask “Why did I choose the baseline for the pilot?” Benchside can search one
+project across earlier sessions and follow corrected decisions. From the
+terminal, try `bench journal search "baseline" --kind decision`. Search uses
+words from saved entries and sources. Try another term if the wording differs.
+
 ## Cloud notebooks
 
 ChatGPT Pages and private Claude file artifacts keep a validated saved-state
@@ -71,3 +80,10 @@ there. Older Claude Docs stay intact and read-only; see
 storage route and older-notebook limitations.
 Use the host's document-export functionality for a downloadable document when
 available; installing Benchside cannot add a missing host download capability.
+
+Benchside warns when a notebook reaches 80% of its ordinary space. You can
+back up the whole notebook, archive a project's history on a compatible host
+or move it to a new local folder. Archiving preserves the original entries,
+including earlier decisions and corrections. You need all referenced private
+files to recover the notebook. Update every app before archiving for the first
+time. [Backup and recovery instructions](../content/app/references/project-archives.md)
