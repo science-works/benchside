@@ -232,8 +232,17 @@ def export_project(paths, journal, project_id):
     digest_file = paths.home / "readable-digests.json"
     if digest_file.is_symlink():
         raise ValidationError("Readable record digests must not be symlinks")
-    digests = json.loads(digest_file.read_text()) if digest_file.exists() else {}
-    hashes = digests.setdefault(project_id.root, {})
+    try:
+        digests = json.loads(digest_file.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError, RecursionError):
+        # This file is only a cache. With no trusted hash, _refresh_copy
+        # preserves a differing document before replacing it.
+        digests = {}
+    if not isinstance(digests, dict):
+        digests = {}
+    if not isinstance(digests.get(project_id.root), dict):
+        digests[project_id.root] = {}
+    hashes = digests[project_id.root]
     if document_format in {"odt", "both"}:
         _refresh_copy(odt, odt_bytes(blocks), hashes, result)
         result["odt"] = str(odt)

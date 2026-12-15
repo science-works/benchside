@@ -390,3 +390,37 @@ def test_archive_returns_current_project_view_only_after_verified_readback():
         reread = call(book, "run", archive_files=files,
                       request={"action": "recall", "project_id": pid})
         assert not reread["changed"] and reread["project_journal"] == view
+
+
+def test_backup_and_independent_reference_recover_without_original(tmp_path, monkeypatch):
+    from benchside.application.app import App
+    from benchside.application.bridge import run
+    from benchside.config import local_paths
+
+    monkeypatch.setenv("BENCHSIDE_HOME", str(tmp_path / "unused"))
+    book = Notebook()
+    a, b = book.setup(), book.setup("page-b")
+    archive_files = {}
+    save(book, {"action": "notebook.decide", **a, "decision": "First"})
+    rotate(book, a["project_id"], archive_files)
+    save(book, {"action": "notebook.decide", **a, "decision": "Later"}, archive_files)
+    save(book, {"action": "notebook.decide", **b, "decision": "Separate"}, archive_files)
+    ref = reference(unpack(book.document)[0])
+    backup_file = tmp_path / "backup.json"
+    backup_file.write_text(json.dumps(call(book, "backup", archive_files=archive_files)["backup"]))
+    del book, archive_files
+    bundle = json.loads(backup_file.read_text())
+    with pytest.raises(BenchsideError):
+        run_native({"action": "native.restore", "backup": bundle})
+    recovered = run_native({"action": "native.restore", "backup": bundle, "expected": ref})
+    target = tmp_path / "recovered"
+    result = run({
+        "action": "storage.import", "backup": bundle, "expected": ref,
+        "document": recovered["markdown"], "workspace_id": ref["workspace_id"],
+        "directory": str(target), "confirm_idle": True, "confirm_move": True,
+    })
+    assert result["verified"] and not result["activated"]
+    app = App(local_paths(target, tmp_path))
+    for ctx, expected in [(a, ["First", "Later"]), (b, ["Separate"])]:
+        rec = app.run({"action": "recall", "project_id": ctx["project_id"], "history": "all"})
+        assert [d["decision"] for d in rec["recent_decisions"]] == expected

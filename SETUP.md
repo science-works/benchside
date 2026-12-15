@@ -243,3 +243,8 @@ the same local folder as well as a cloud notebook**. Older 0.4.2 apps can omit
 the new notebook-only records from their views without deleting them. Restart
 Claude Code desktop and other long-running hosts after updating so they load the
 new plugin/runtime, then verify recall in each app before continuing.
+
+Before archiving, update all apps that open the notebook to 0.4.7 or newer.
+Older versions cannot read archived notebooks. Alternating 0.4.6 and 0.4.7 on
+a local folder can produce extra “Previous reading copy” files. Check those
+copies for annotations before removing any duplicates.

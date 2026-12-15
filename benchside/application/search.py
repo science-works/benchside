@@ -17,14 +17,29 @@ from benchside.domain.shared.model.ids import user_project_id
 KINDS = ("decision", "question", "record", "hypothesis", "critique", "gap", "outcome")
 
 
+# Keep structured values in the returned entry, but only index prose. For
+# instance, a match on "researcher" must not come from researcher_reported.
+_METADATA = {
+    "id", "supersedes", "kind", "basis", "labels", "workaround_status", "state",
+    "resolution", "flaw",
+}
+
+
 def _normalise(text):
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    # Fold accents and dash typography for lookup only. Never modify stored text.
+    chars = unicodedata.normalize("NFKD", text.casefold())
+    folded = "".join(
+        "-" if unicodedata.category(ch) == "Pd" else ch
+        for ch in chars if not unicodedata.combining(ch)
+    )
+    return " ".join(folded.split())
 
 
 def _strings(value):
     if isinstance(value, dict):
-        for item in value.values():
-            yield from _strings(item)
+        for key, item in value.items():
+            if key not in _METADATA:
+                yield from _strings(item)
     elif isinstance(value, list):
         for item in value:
             yield from _strings(item)
@@ -92,12 +107,17 @@ def search(journal, project_id, *, query, kind=None, limit=5, offset=0):
     if type(limit) is not int or not 1 <= limit <= 20 or type(offset) is not int or offset < 0:
         raise ValidationError("Use a search limit of 1–20 and a non-negative integer offset")
     phrase = _normalise(query)
+    if not phrase:
+        raise ValidationError("Search needs searchable text")
     terms = phrase.split()
     matches = []
     for row in _entries(journal, project_id):
         if kind and row["kind"] != kind:
             continue
-        fields = [_normalise(s) for s in _strings([row["id"], row["item"]])]
+        if query.strip().casefold() == row["id"].casefold():
+            matches.append((True, row))
+            continue
+        fields = [_normalise(s) for s in _strings(row["item"])]
         if all(any(term in field for field in fields) for term in terms):
             matches.append((any(phrase in field for field in fields), row))
     matches.sort(key=lambda pair: pair[0], reverse=True)

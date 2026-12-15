@@ -331,7 +331,8 @@ rejected while retained; an expired ID fails closed instead of repeating it.
    workspace ID, revision and digest. Only `saved:true` confirms the save.
 5. After confirmation, update the selected readable project journal with
    `project_journal.markdown`, preserving unrelated user notes. For a separate
-   journal document, use its own current guard. For a Claude file artifact,
+   journal document, follow the [revision check](#separate-journal-revision-check)
+   before writing. For a Claude file artifact,
    all files share one version: use the guard paired with confirmed notebook
    bytes, following [the file-artifact protocol](claude-file-memory.md), never
    a newer metadata-only version. Keep the generated view in a dedicated section. If this view
@@ -348,9 +349,27 @@ If `changed:false`, no notebook write is needed. `native.run` uses a fresh
 temporary directory every time and deletes it afterwards. Native cloud requests
 never depend on `BENCHSIDE_HOME` or the lifetime of an execution sandbox.
 
+### Separate journal revision check
+
+For a ChatGPT Page or Google Doc, read the selected project's generated
+section and its write guard together. Compare the header's **Snapshot revision**
+as an integer with the candidate's notebook revision. Ignore quoted text.
+
+- Never replace a higher revision. If the same revision already matches, stop.
+- Only initialise an empty, dedicated section. If an existing view has a
+  missing or ambiguous revision or the project identity is uncertain, stop
+  and ask before repairing it. Preserve all unrelated notes.
+- If the view differs, check the current notebook again. If the notebook
+  advanced or the view conflicts, discard the candidate. Reread the latest
+  root and project archives, run read-only `recall` and repeat the comparison.
+  Never take a fresh guard and attach it to an old view.
+- Use the exact journal guard from the comparison. Verify the written section.
+  If the update still conflicts, leave the confirmed notebook intact and
+  report that its view needs refreshing. Never replay a confirmed save.
+
 ## Conflicts, unavailable storage and submissions
 
-If an edit conflicts, **do not replace without a guard**. Read the latest saved
+If a notebook edit conflicts, **do not replace without a guard**. Read the latest saved
 notebook and rerun the same action with the same operation ID. If it was already
 committed and its receipt remains, the runtime recognises it. Otherwise, if its
 generation is still active, it validates against the updated research/consent

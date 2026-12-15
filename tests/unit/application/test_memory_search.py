@@ -78,3 +78,34 @@ def test_native_search_is_private_and_does_not_return_unrelated_recent_entries()
     assert result["ok"] and result["result"]["total"] == 1
     assert not result["changed"] and not result["project_journal"]
     assert book.document == before
+
+
+def test_search_matches_words_across_accents_and_dash_styles_and_ids_only_in_full():
+    book = Notebook()
+    ctx = book.setup()
+
+    def lookup(query):
+        return book.run({"action": "search", "project_id": ctx["project_id"], "query": query})[
+            "result"
+        ]["matches"]
+
+    old = book.run({"action": "notebook.decide", **ctx, "decision": "Use Café—Press"})[
+        "result"
+    ]["recorded"]
+    new = book.run({
+        "action": "notebook.decide", **ctx, "decision": "Use filter", "supersedes": old,
+    })["result"]["recorded"]
+    book.run({
+        "action": "notebook.gap", **ctx, "basis": "researcher_reported",
+        "gap": {"kind": "workflow_problem", "description": "Long queues", "labels": ["other"]},
+    })
+    book.run({"action": "notebook.question", **ctx, "question": "Which time?"})
+    assert [row["id"] for row in lookup(old)] == [old]
+    assert lookup(new)[0]["item"]["supersedes"] == old
+    assert not lookup(old[2:10])
+    assert not lookup(lookup("time")[0]["id"][2:10])
+    assert not lookup("researcher") and not lookup("workflow_problem") and not lookup("other")
+    assert lookup("queues")[0]["kind"] == "gap"
+    assert lookup("cafe-press")[0]["item"]["decision"] == "Use Café—Press"
+    assert lookup("CAFÉ‑PRESS")[0]["superseded_by"] == [new]
+    assert not book.run({"action": "search", "project_id": ctx["project_id"], "query": "\u0301"})["ok"]

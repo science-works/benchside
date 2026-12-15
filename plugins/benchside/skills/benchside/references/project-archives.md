@@ -52,8 +52,9 @@ private store. Only use another location with explicit agreement.
 
 Use exact file transfers and `--response-file` in a new private working
 directory. Never paste the payload into chat. Pause other writers for a move.
-Keep a trusted reference separate from the backup. It consists of **only**
-the `workspace_id`, `revision` and `sha256` from the live inspection.
+Record the trusted reference from the current live `native.inspect` before
+creating the backup. It contains only `workspace_id`, `revision` and the full
+snapshot `sha256`. A hash of the backup file itself cannot replace this.
 
 1. Call `native.backup` with the root and all `archive_files`. Write the
    returned `backup` object to a new private file and read it back.
@@ -62,19 +63,50 @@ the `workspace_id`, `revision` and `sha256` from the live inspection.
    `archive_files` for recovery. It performs no host writes. A backup includes
    the scientific journal, permissions and receipts, but excludes annotations
    in generated views, host attachments and version history.
-3. If recovering, restore only with the researcher's agreement in an unused
-   private location that can preserve the same file identities. Verify all
-   files again, confirm the root, then check recall and sharing choices.
-   Never overwrite a newer root, invent new IDs, reuse old approvals or send
-   from a recovery copy. If the trusted reference or original file identities
-   are unavailable, stop and preserve the originals for manual recovery.
+3. **Give the researcher the backup location and recovery reference.** Return
+   the three values above as a small JSON object they can save privately outside
+   both the notebook and backup, for example in a password manager. Explain
+   that they need both for recovery. Never store the only reference inside the
+   original notebook or derive it from a backup being restored.
+
+### If the original notebook is lost
+
+Confirm the original is unavailable and all other writers have stopped.
+If a live copy exists, use the normal migration procedure below with its
+freshly read state. Never replace a newer notebook with a backup.
+
+1. Obtain the researcher's permission and the independently saved reference.
+   Read the backup from its private location. Run `native.restore` as above.
+   If the reference is missing, verification fails or files are incomplete,
+   stop. Keep the original backup intact. Never change an ID or checksum to
+   make it pass.
+2. A cloud restore needs a new private location that can preserve every
+   required identity. Verify the files again and confirm the root. If the
+   host cannot recreate the original file IDs, offer local recovery.
+3. For local recovery, use Benchside on the researcher's own trusted computer.
+   Confirm a new unused private folder outside Git, the recovery and the pause
+   on all writers. Call `storage.import` with the original verified `backup`,
+   the independent reference as `expected`, its `workspace_id`, and the exact
+   `markdown` from `native.restore` as `document`. Supply the new absolute
+   `directory`, `confirm_idle:true` and `confirm_move:true`. This reconstructs
+   every project without needing the cloud file IDs to exist on that host.
+   Never import into a temporary chat sandbox.
+4. Require `verified:true` and `activated:false`. In an isolated local check
+   using `BENCHSIDE_HOME`, verify project names, counts and an older record.
+   Explain that later edits, withdrawals and delivery receipts may be missing.
+   Keep sharing and survey activity paused. Check current preferences with
+   the researcher and reapply withdrawals before activating the store. Never
+   resend a draft or rely on an approval from the backup. Obtain permission
+   before switching to this store. Keep the backup and reference.
 
 ## Archive one project with permission
 
 Use only if **every** app opening this notebook supports v7 and the host provides
 private, create-only files with stable locators, exact readback and conditional
 root updates. Otherwise stay on the current format. This workflow has been
-tested in the runtime with synthetic files. Verify the host capabilities first.
+tested in the runtime with synthetic files. Google Docs archiving remains
+experimental. A successful small save alone does not establish archive support.
+Verify the host capabilities first.
 
 1. Obtain the researcher's agreement. Make and verify the complete backup
    above. Keep the current root and its matching host write guard together.
@@ -99,8 +131,9 @@ tested in the runtime with synthetic files. Verify the host capabilities first.
    record with `search`. Report success only after confirmation and readback.
 6. After confirming the root, refresh the selected project's readable journal
    from the verified archive response's `project_journal.markdown` using the
-   normal host write guard. Use the new revision even though the scientific
-   content has not changed. Verify the saved view.
+   normal host write guard. For a separate Page or Google Doc, follow the
+   [journal revision check](native-memory.md#separate-journal-revision-check).
+   Never replace a higher snapshot revision. Verify the saved view.
    On a journal conflict discard the old view. Reread the current root with
    its guard and the selected project's history. Run read-only `recall` on
    that state and retry only the journal with the **new recall result** and

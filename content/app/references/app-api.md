@@ -146,8 +146,10 @@ integration test. The project source and researcher journals are separate.
 - `{"action":"search","project_id":"<returned ID>","query":"pilot baseline"}`
   searches one project's saved entries, including older evidence and sources.
   It opens no session and sends nothing. All terms must occur somewhere in
-  the entry. Exact phrases rank first, then newer entries. Try simpler terms
-  if needed. Optional `kind` is one of `decision`, `question`, `record`,
+  the saved text. Accents and dash styles are folded for search. To find
+  an entry by ID, give its complete ID. Hidden metadata and category labels
+  are omitted from text matching. Exact phrases rank first, then newer entries.
+  Optional `kind` is one of `decision`, `question`, `record`,
   `hypothesis`, `critique`, `gap` or `outcome`. The response includes
   `total`, `matches` and `next_offset`. Use that offset for another page
   (default 5, maximum 20 results). Check `superseded_by` and look up the

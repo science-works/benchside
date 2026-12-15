@@ -51,7 +51,31 @@ def bundle_dependencies(requirements: Path, runtime: Path):
     }
 
 
+def verify_wheel(wheel: Path):
+    """Reject stale code or bundled content before modifying the release tree."""
+    sources = {
+        path.relative_to(ROOT).as_posix(): path
+        for path in (ROOT / "benchside").rglob("*.py")
+    }
+    sources.update({
+        "benchside/_content/" + path.relative_to(ROOT / "content").as_posix(): path
+        for path in (ROOT / "content").rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store"
+    })
+    with zipfile.ZipFile(wheel) as archive:
+        members = {name for name in archive.namelist() if name.startswith("benchside/")}
+        stale = members.symmetric_difference(sources)
+        stale.update(name for name in members.intersection(sources)
+                     if archive.read(name) != sources[name].read_bytes())
+    if stale:
+        raise ValueError(
+            "Rebuild the Python wheel with uv build --no-sources --wheel. "
+            "Mismatched files: " + ", ".join(sorted(stale))
+        )
+
+
 def build(wheel: Path, output: Path):
+    verify_wheel(wheel)
     plugin = ROOT / "plugins/benchside"
     skill = plugin / "skills/benchside"
     build_agent_skill(skill)

@@ -316,3 +316,22 @@ def test_folder_move_keeps_unchanged_documents_even_when_the_clock_changes(tmp_p
     assert result["readable_projects"] == 1
     assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in copies] == before
     assert not list(copies[0].parent.glob("Previous reading copy *"))
+
+
+@pytest.mark.parametrize("broken", [b"{", b"\xff", b"[]", b'{"PROJECT": "bad"}'])
+def test_damaged_digest_cache_preserves_annotations_and_refreshes_safely(tmp_path, broken):
+    root = tmp_path / "store"
+    app = App(Paths(home=root, store_root=root, repo_root=tmp_path))
+    app.run({"action": "records.configure", "format": "both"})
+    pid = app.run({"action": "setup", "project_key": "pilot"})["project_id"]
+    request = {"action": "records.export", "project_id": pid}
+    files = app.run(request)
+    path = Path(files["markdown"])
+    path.write_text("My notes")
+    cache = root / "readable-digests.json"
+    cache.write_bytes(broken.replace(b"PROJECT", pid.encode()))
+    preserved = app.run(request)["preserved_copies"]
+    assert len(preserved) == 1 and Path(preserved[0]).read_text() == "My notes"
+    assert "Private Benchside" in path.read_text()
+    assert set(json.loads(cache.read_text())[pid]) == {".md", ".odt"}
+    assert "preserved_copies" not in app.run(request)

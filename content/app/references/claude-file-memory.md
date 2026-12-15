@@ -108,10 +108,19 @@ paths for discovery.
 For a v7 notebook or a capacity warning, follow [private project archives](project-archives.md).
 For backups, offer a **separate private file artifact** when available. Ask
 where to save it before writing. Only after agreement, create an owner-only
-backup artifact with a distinct title and a backup file, e.g. `backup.json`.
-Verify ownership, exact file readback and `native.restore`. Do not put
-`memory/state.md` in the backup artifact or register it for discovery. A copy
-inside the original artifact is also lost if that artifact is deleted.
+backup artifact with a distinct title. Include **both** files in the initial
+`publish_files` call:
+
+- `index.html` containing only `<!doctype html><title>Benchside backup</title>`
+  and a short static label. No scripts, links, research data or identifiers.
+- `backup.json` containing only the complete `native.backup` result's `backup`
+  object, including every archive.
+
+Verify ownership and private access, fetch the actual backup file and verify
+it with `native.restore`. Give the researcher the private backup link and the
+independent recovery reference described in [backup and recovery](project-archives.md#private-backup-and-recovery).
+Never put `memory/state.md` in this artifact or register it as a notebook.
+A copy inside the original artifact is lost if that artifact is deleted.
 
 Keep history in the live owner-only artifact with version-guarded file writes.
 For a new archive, verify that `memory/history/<sha256>.b64` is unused before

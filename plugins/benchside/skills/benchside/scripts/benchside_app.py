@@ -251,6 +251,10 @@ def response_summary(response, path):
     result = response.get("result")
     if isinstance(result, dict):
         private = {"snapshot", "markdown", "archive_file", "archive_files", "backup"}
+        # A local export returns a file path. Native calls use the same key
+        # for opaque state, which must remain inside the private response file.
+        if result.get("generated_view") is True and "snapshot" not in result:
+            private.remove("markdown")
         summary["result"] = {k: v for k, v in result.items() if k not in private}
     if isinstance(result, dict) and "snapshot" in result and "markdown" in result:
         summary["result"]["candidate"] = {
